@@ -27,8 +27,28 @@
 - **Integration Tests (`npm run test`):** `apps/api/src/app.test.ts` — 4/4 passed against live PostgreSQL (`health`, `401` route protection, `argon2id` register/login/logout + `HttpOnly` cookie + profile/theme PATCH + dashboard/calendar + validation `422` + duplicate `409`, user isolation).
 - **Production Build (`npm run build`):** Passed across `@recallx/shared`, `@recallx/api`, and `@recallx/web` (`vite build` succeeded in 5.87s).
 
+## Phase 2: Document Management & AI Understanding
+- [x] Shared Zod contracts & DTOs for documents, processing status, outline editing, and AI outline extraction (`packages/shared/src/schemas/documents.ts`)
+- [x] S3-compatible storage adapter (`modules/storage`) with bucket auto-init, `%PDF-` magic-byte validation, SHA-256 checksums, non-guessable user-scoped keys, short-lived signed URLs (5 min), and deletion cleanup
+- [x] Real Sarvam AI orchestration layer (`modules/ai`):
+  - `sarvam.client.ts`: shared `api-subscription-key` auth, timeouts, explicit missing-key error
+  - `sarvam-doc-ai.service.ts`: async `POST /doc-ai/v1/job/parse` (`Idempotency-Key`, `output_format: "md"`, `language`, `digital_text`), safe backoff polling on `/status`, `/results` JSON + `/download-url` ZIP unpacking via `fflate`
+  - `sarvam-llm.service.ts`: `POST /v2/chat/completions` (`model: "sarvam-105b"`) with `response_format: json_schema` and strict Zod validation
+  - `outline-extractor.service.ts`: untrusted-content prompt boundary, chunked two-pass map-reduce for large PDFs, page-number citation clamping
+- [x] BullMQ + Redis queue (`modules/jobs/queues.ts`), PDF processing pipeline (`modules/pdf-processing`), and dedicated worker entrypoint (`src/worker.ts`)
+- [x] Document & Outline REST APIs (`modules/documents`, `modules/chapters-topics`) with transactional topic-ID preservation across chapter moves
+- [x] Frontend pages: My Library (`/library`), Document Detail & Processing Status (`/documents/:documentId`), Editable Outline Editor (`/documents/:documentId/outline`)
+- [x] Multer upgraded to `^2.0.2` (addressing 1.x advisories)
+- [x] Automated unit & live integration tests (`apps/api/src/phase2.test.ts` — 5/5 passed against live PostgreSQL + SeaweedFS S3)
+- [ ] Live end-to-end Sarvam PDF parsing test (pending `SARVAM_API_KEY` in `.env`)
+
+### Phase 2 Verification Log (2026-12-25)
+- `npm run typecheck` — Passed across `@recallx/shared`, `@recallx/api`, and `@recallx/web`.
+- `npm run test` — **9/9 passed** (`app.test.ts`: 4/4, `phase2.test.ts`: 5/5) against live PostgreSQL + SeaweedFS S3.
+- `npm run build` — Passed across `@recallx/shared`, `@recallx/api`, and `@recallx/web` (`vite build` succeeded in 3.34s).
+- `SARVAM_API_KEY` is currently empty in `.env`; live Sarvam API calls fail transparently with a configuration error rather than returning fake outputs.
+
 ## Upcoming Phases
-- **Phase 2:** Document Management & AI Understanding (S3 signed URLs, PDF upload, BullMQ worker, Sarvam Document AI `/doc-ai/v1`, Sarvam 105B outline extraction, editable outline approval)
 - **Phase 3:** Learning Workspace & AI Tutor
 - **Phase 4:** Revision Center, Headless Chromium PDF Export & Scheduling
 - **Phase 5:** End-to-End Integration, Security Testing & Cloud Deployment

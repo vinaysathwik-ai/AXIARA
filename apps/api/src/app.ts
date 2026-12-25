@@ -15,6 +15,7 @@ import {
   calendarRouter,
   dashboardRouter,
 } from "./modules/dashboard/dashboard.routes.js";
+import { documentsRouter } from "./modules/documents/documents.routes.js";
 
 export function createApp(): express.Express {
   const app = express();
@@ -88,6 +89,7 @@ export function createApp(): express.Express {
   app.use("/api/users", usersRouter);
   app.use("/api/dashboard", dashboardRouter);
   app.use("/api/calendar", calendarRouter);
+  app.use("/api/documents", documentsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -36,8 +36,20 @@ Error:
 - `GET /api/dashboard/summary` — Protected. Returns personalized greeting, learning quote, live workspace stats, pending approved topics, upcoming revision reminders, and recent lessons from PostgreSQL.
 - `GET /api/calendar?month=YYYY-MM` — Protected. Returns real lessons studied and revisions scheduled/completed grouped by UTC date (`YYYY-MM-DD`).
 
-## Planned Endpoints (Phases 2–4)
-- Documents & outline editing (`/api/documents/*`)
+## Documents & Outlines (Phase 2)
+All endpoints require authentication and strictly enforce `document.userId === req.authUser.id`.
+
+- `POST /api/documents` — Multipart upload (`file` PDF ≤ 50 MB, optional `title`). Validates MIME, `%PDF-` magic header, size, computes SHA-256, stores in private S3-compatible bucket. Returns `201`.
+- `GET /api/documents?page=1&pageSize=20&search=&status=` — Paginated library listing with chapter/topic counts and progress percent.
+- `GET /api/documents/:documentId` — Returns document detail, low-quality OCR page list, latest job status, and a short-lived signed `GetObject` URL (5 min).
+- `PATCH /api/documents/:documentId` — Body: `{ title }`. Renames document.
+- `DELETE /api/documents/:documentId` — Deletes document record (cascades children) and cleans up S3 source PDF & exported revision PDFs.
+- `POST /api/documents/:documentId/process` — Body: `{ language?, digitalText?, force? }`. Enqueues BullMQ job to parse via Sarvam Document AI (`/doc-ai/v1/job/parse`) and organize outline via Sarvam 105B (`/v2/chat/completions`). Returns `202`.
+- `GET /api/documents/:documentId/processing-status` — Returns stage, attempt count, error message, and low-quality pages.
+- `GET /api/documents/:documentId/outline` — Fetches chapters, topics, and verified source page numbers.
+- `PATCH /api/documents/:documentId/outline` — Transactional save supporting rename, add, remove, reorder, moving topics between chapters (preserving topic IDs), and `approve: true`.
+
+## Planned Endpoints (Phases 3–4)
 - Topics, lessons & notes (`/api/topics/*`, `/api/notes/*`)
 - Contextual AI & feedback (`/api/ai/*`)
 - Revisions & PDF export (`/api/revisions/*`)

@@ -9,9 +9,11 @@ import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
 import {
   CalendarPage,
-  LibraryPage,
   RevisionsPage,
 } from "../features/placeholders/PhasePages";
+import { LibraryPage } from "../features/library/LibraryPage";
+import { DocumentDetailPage } from "../features/documents/DocumentDetailPage";
+import { OutlineEditorPage } from "../features/documents/OutlineEditorPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -36,6 +38,8 @@ export function App() {
                 <Route element={<AppLayout />}>
                   <Route index element={<DashboardPage />} />
                   <Route path="/library" element={<LibraryPage />} />
+                  <Route path="/documents/:documentId" element={<DocumentDetailPage />} />
+                  <Route path="/documents/:documentId/outline" element={<OutlineEditorPage />} />
                   <Route path="/revisions" element={<RevisionsPage />} />
                   <Route path="/calendar" element={<CalendarPage />} />
                   <Route path="/settings" element={<SettingsPage />} />

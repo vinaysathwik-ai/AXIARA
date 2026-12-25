@@ -1,5 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { Prisma } from "@prisma/client";
+import multer from "multer";
 import type { ApiErrorBody } from "@recallx/shared";
 import { AppError, NotFoundError } from "../lib/errors.js";
 import { logger } from "../config/logger.js";
@@ -31,6 +32,13 @@ export function errorHandler(
     code = err.code;
     message = err.message;
     details = err.details;
+  } else if (err instanceof multer.MulterError) {
+    statusCode = err.code === "LIMIT_FILE_SIZE" ? 413 : 400;
+    code = err.code;
+    message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "Uploaded PDF exceeds the maximum allowed file size."
+        : err.message;
   } else if (err instanceof Prisma.PrismaClientKnownRequestError) {
     if (err.code === "P2002") {
       statusCode = 409;

@@ -149,9 +149,12 @@ export function DashboardPage() {
               <ul className="divide-y">
                 {summaryQuery.data?.pendingTopics.map((topic) => (
                   <li key={topic.topicId} className="py-2.5 first:pt-0 last:pb-0">
-                    <div className="flex items-center justify-between gap-3">
+                    <Link
+                      to={`/documents/${topic.documentId}/outline`}
+                      className="flex items-center justify-between gap-3 group"
+                    >
                       <div className="min-w-0">
-                        <div className="text-[13.5px] font-medium truncate">
+                        <div className="text-[13.5px] font-medium truncate group-hover:underline underline-offset-4">
                           {topic.topicTitle}
                         </div>
                         <div
@@ -170,7 +173,7 @@ export function DashboardPage() {
                       >
                         {topic.status.replace("_", " ")}
                       </span>
-                    </div>
+                    </Link>
                   </li>
                 ))}
               </ul>
