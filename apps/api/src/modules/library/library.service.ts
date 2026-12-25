@@ -4,7 +4,7 @@ import { prisma } from "../../lib/prisma.js";
 export async function getLibraryOverview(
   userId: string,
 ): Promise<LibraryOverviewDTO> {
-  const [sessionRows, noteRows, completedRows] = await Promise.all([
+  const [sessionRows, noteRows, completedRows, revisionRows] = await Promise.all([
     prisma.learningProgress.findMany({
       where: {
         userId,
@@ -51,6 +51,17 @@ export async function getLibraryOverview(
       orderBy: { completedAt: "desc" },
       take: 60,
     }),
+    prisma.revision.findMany({
+      where: {
+        userId,
+        document: { deletedAt: null },
+      },
+      include: {
+        document: { select: { title: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 60,
+    }),
   ]);
 
   return {
@@ -82,6 +93,18 @@ export async function getLibraryOverview(
       documentTitle: p.topic.document.title,
       completedAt: p.completedAt?.toISOString() ?? null,
       lastStudiedAt: p.lastStudiedAt?.toISOString() ?? null,
+    })),
+    revisions: revisionRows.map((r) => ({
+      id: r.id,
+      documentId: r.documentId,
+      documentTitle: r.document.title,
+      scope: r.scope,
+      mode: r.mode,
+      version: r.version,
+      title: r.title,
+      status: r.status,
+      hasExportPdf: Boolean(r.exportStorageKey),
+      createdAt: r.createdAt.toISOString(),
     })),
   };
 }

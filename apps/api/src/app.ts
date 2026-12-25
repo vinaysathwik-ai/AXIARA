@@ -23,6 +23,8 @@ import {
 } from "./modules/learning-content/learning.routes.js";
 import { aiRouter } from "./modules/ai/ai.routes.js";
 import { libraryRouter } from "./modules/library/library.routes.js";
+import { revisionsRouter } from "./modules/revisions/revisions.routes.js";
+import { revisionSchedulesRouter } from "./modules/revision-schedules/revision-schedules.routes.js";
 
 export function createApp(): express.Express {
   const app = express();
@@ -102,6 +104,8 @@ export function createApp(): express.Express {
   app.use("/api/diagrams", diagramsRouter);
   app.use("/api/ai", aiRouter);
   app.use("/api/library", libraryRouter);
+  app.use("/api/revisions", revisionsRouter);
+  app.use("/api/revision-schedules", revisionSchedulesRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

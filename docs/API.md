@@ -70,6 +70,17 @@ All endpoints require authentication and strictly enforce resource ownership.
 - `POST /api/ai/ask` — Body: `{ documentId, topicId?, question, mode: "DOCUMENT_ONLY" | "EXPANDED" }`. Uses page-level retrieval from `DocumentPage`; separates `source_based_information` from `supplementary_information` and clamps page citations.
 - `POST /api/ai/evaluate` — Body: `{ topicId, kind, userAnswer }`. Evaluates learner's own definition/explanation against retrieved source pages and returns constructive diagnostic feedback without overwriting the learner's original answer.
 
-## Planned Endpoints (Phase 4)
-- Revisions & PDF export (`/api/revisions/*`)
-- Revision schedules (`/api/revision-schedules/*`)
+## Revisions, PDF Export & Scheduling (Phase 4)
+All endpoints require authentication and strictly enforce resource ownership.
+
+- `POST /api/revisions` — Body: `{ documentId, scope: "DOCUMENT" | "CHAPTER" | "TOPIC", scopeId?, mode: "QUICK" | "DETAILED", async?: true }`. Creates a new immutable version (`v1`, `v2`, …) combining source PDF pages and personal notes; enqueues BullMQ job by default. Returns `503` if `SARVAM_API_KEY` is missing.
+- `GET /api/revisions?documentId=&scope=&mode=` — Lists user's revision packets with version, mode, status, PDF flag, and included-notes count.
+- `GET /api/revisions/:revisionId` — Returns full revision content, sibling version history, and a 5-minute signed PDF URL when exported.
+- `POST /api/revisions/:revisionId/export` — Renders an XSS-safe print HTML document via headless Chromium (**Playwright**, JS disabled & outbound requests blocked), uploads PDF to private S3 storage, and returns a 5-minute signed download URL.
+- `GET /api/revision-schedules?status=&documentId=` — Lists user's revision schedules.
+- `POST /api/revision-schedules` — Body: `{ documentId, topicId?, revisionId?, scheduledFor, notes? }`. Syncs immediately with Dashboard *Revision Reminders* and *Study Calendar*.
+- `PATCH /api/revision-schedules/:scheduleId` — Updates `scheduledFor` (reschedule), `status` (`COMPLETED` auto-sets `completedAt`), or `notes`.
+- `DELETE /api/revision-schedules/:scheduleId` — Deletes a scheduled revision.
+
+## Optional Voice (Phase 4)
+- `POST /api/ai/tts` — Body: `{ text (<= 2500 chars), languageCode?: "en-IN" | ..., speaker? }`. Calls Sarvam Bulbul (`POST /text-to-speech`, `bulbul:v3`) and returns base64 WAV audio. Returns `503` if `SARVAM_API_KEY` is missing.

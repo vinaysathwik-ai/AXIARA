@@ -340,8 +340,22 @@ export interface LibraryCompletedTopicDTO {
   lastStudiedAt: string | null;
 }
 
+export interface LibraryRevisionItemDTO {
+  id: string;
+  documentId: string;
+  documentTitle: string;
+  scope: "DOCUMENT" | "CHAPTER" | "TOPIC";
+  mode: "QUICK" | "DETAILED";
+  version: number;
+  title: string;
+  status: "GENERATING" | "READY" | "FAILED";
+  hasExportPdf: boolean;
+  createdAt: string;
+}
+
 export interface LibraryOverviewDTO {
   sessions: LibrarySessionItemDTO[];
   notes: LibraryNoteItemDTO[];
   completedTopics: LibraryCompletedTopicDTO[];
+  revisions: LibraryRevisionItemDTO[];
 }

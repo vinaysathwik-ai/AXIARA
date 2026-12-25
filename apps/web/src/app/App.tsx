@@ -7,10 +7,6 @@ import { AppLayout } from "../components/AppLayout";
 import { LoginPage, RegisterPage } from "../features/auth/AuthPages";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
-import {
-  CalendarPage,
-  RevisionsPage,
-} from "../features/placeholders/PhasePages";
 import { LibraryPage } from "../features/library/LibraryPage";
 import { DocumentDetailPage } from "../features/documents/DocumentDetailPage";
 import { OutlineEditorPage } from "../features/documents/OutlineEditorPage";
@@ -18,6 +14,9 @@ import {
   DocumentLearnEntryPage,
   LearningWorkspacePage,
 } from "../features/workspace/LearningWorkspacePage";
+import { RevisionsPage } from "../features/revisions/RevisionsPage";
+import { RevisionDetailPage } from "../features/revisions/RevisionDetailPage";
+import { CalendarPage } from "../features/calendar/CalendarPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -47,6 +46,7 @@ export function App() {
                   <Route path="/documents/:documentId/learn" element={<DocumentLearnEntryPage />} />
                   <Route path="/documents/:documentId/learn/:topicId" element={<LearningWorkspacePage />} />
                   <Route path="/revisions" element={<RevisionsPage />} />
+                  <Route path="/revisions/:revisionId" element={<RevisionDetailPage />} />
                   <Route path="/calendar" element={<CalendarPage />} />
                   <Route path="/settings" element={<SettingsPage />} />
                 </Route>

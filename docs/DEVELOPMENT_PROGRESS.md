@@ -64,6 +64,23 @@
 - `npm run test --workspace=@axiara/api -- src/phase3.test.ts` — **3/3 unit tests passed** (retrieval page ranking, citation clamping, Zod lesson/tutor/feedback contracts). The 1 DB integration test was cleanly skipped because Docker Desktop is currently stopped.
 - `npm run build` — Passed across `@axiara/shared`, `@axiara/api`, and `@axiara/web` (`vite build` succeeded in 12.31s with lazy-split Mermaid diagram chunks).
 
+## Phase 4: Revision, Knowledge Retention & Export
+- [x] Shared Zod contracts & DTOs (`packages/shared/src/schemas/revisions.ts`) for Quick & Detailed revisions, version history, PDF exports, revision schedules, and Bulbul TTS
+- [x] Sarvam 105B revision generator (`apps/api/src/modules/ai/revision-generator.service.ts`) combining source PDF pages and personal notes (preserving learner notes separately & clamping citations)
+- [x] Optional Sarvam Bulbul TTS service (`apps/api/src/modules/ai/tts.service.ts` — `POST /text-to-speech`, `bulbul:v3`, `<= 2,500` chars) & `POST /api/ai/tts` endpoint
+- [x] Headless Chromium PDF export (`apps/api/src/modules/revisions/pdf-export.service.ts`) using Playwright with strict HTML escaping, disabled JS, blocked external requests, page-numbered A4 print layout, and private S3 signed URLs
+- [x] BullMQ `revision-generation` queue & worker wired in `src/modules/jobs/queues.ts` and `src/worker.ts`
+- [x] REST APIs: `/api/revisions/*`, `/api/revision-schedules/*`, plus `revisions` added to `/api/library/overview`
+- [x] Frontend pages: Revision Center (`/revisions`), Revision Detail (`/revisions/:revisionId` with Quick/Detailed views, Mermaid diagrams, version switcher, Export PDF, Schedule, and optional Listen audio), Study Calendar & Scheduling (`/calendar`), live *Revision Materials* Library tab, and Document/Workspace quick actions
+- [x] Removed obsolete Phase 4 placeholder page (`PhasePages.tsx`)
+- [x] Automated unit & live integration tests (`apps/api/src/phase4.test.ts` — 4/4 passed including real Playwright Chromium `%PDF-` generation, S3 signed download URL, version history, schedule/calendar sync, cross-user isolation)
+- [x] Previously skipped Phase 3 DB integration test re-verified against live PostgreSQL (**17/17 total tests passing**)
+- [ ] Run live Sarvam API test (Doc AI, 105B, Bulbul) once `SARVAM_API_KEY` is added to `.env`
+
+### Phase 4 Verification Log (2026-12-25)
+- `npm run typecheck` — Passed across `@axiara/shared`, `@axiara/api`, and `@axiara/web`.
+- `npm run test` — **17/17 passed** (`app.test.ts`: 4/4, `phase2.test.ts`: 5/5, `phase3.test.ts`: 4/4, `phase4.test.ts`: 4/4) against live PostgreSQL, SeaweedFS S3, and headless Chromium (Playwright).
+- `npm run build` — Passed across `@axiara/shared`, `@axiara/api`, and `@axiara/web` (`vite build` succeeded in 15.05s).
+
 ## Upcoming Phases
-- **Phase 4:** Revision Center, Headless Chromium PDF Export & Scheduling
 - **Phase 5:** End-to-End Integration, Security Testing & Cloud Deployment

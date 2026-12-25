@@ -63,7 +63,7 @@ export function LibraryPage() {
   const overviewQuery = useQuery<LibraryOverviewDTO>({
     queryKey: ["library", "overview"],
     queryFn: () => apiFetch<LibraryOverviewDTO>("/library/overview"),
-    enabled: activeTab !== "documents" && activeTab !== "revisions",
+    enabled: activeTab !== "documents",
   });
 
   const uploadMutation = useMutation({
@@ -182,23 +182,52 @@ export function LibraryPage() {
       </div>
 
       {activeTab === "revisions" ? (
-        <div className="surface-card rounded-xl p-8 space-y-2">
-          <div
-            className="text-[11.5px] font-medium uppercase tracking-wider"
-            style={{ color: "var(--text-muted)" }}
-          >
-            Phase 4 View
-          </div>
-          <h2 className="text-[16px] font-semibold tracking-tight">
-            Revision Materials
-          </h2>
-          <p
-            className="text-[13.5px] max-w-xl"
-            style={{ color: "var(--text-secondary)" }}
-          >
-            Versioned Quick and Detailed revision packets and exported study PDFs
-            will appear here in Phase 4.
-          </p>
+        <div className="surface-card rounded-xl p-5">
+          {overviewQuery.isLoading ? (
+            <p className="text-[13.5px]" style={{ color: "var(--text-muted)" }}>
+              Loading revision materials…
+            </p>
+          ) : (overviewQuery.data?.revisions.length ?? 0) === 0 ? (
+            <div className="space-y-2">
+              <p className="text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
+                No saved revision packets yet. Generate a Quick or Detailed
+                revision in the Revision Center.
+              </p>
+              <Link
+                to="/revisions"
+                className="btn-primary inline-flex px-3.5 py-1.5 rounded-md text-[13px] font-medium"
+              >
+                Open Revision Center
+              </Link>
+            </div>
+          ) : (
+            <ul className="divide-y">
+              {overviewQuery.data?.revisions.map((r) => (
+                <li key={r.id} className="py-3 first:pt-0 last:pb-0">
+                  <Link
+                    to={`/revisions/${r.id}`}
+                    className="flex items-center justify-between gap-3 group"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[14px] font-medium group-hover:underline underline-offset-4 truncate">
+                        {r.title}
+                      </div>
+                      <div className="text-[12.5px] truncate" style={{ color: "var(--text-muted)" }}>
+                        {r.documentTitle} · {r.mode} · {r.scope} · v{r.version}
+                        {r.hasExportPdf ? " · PDF exported" : ""}
+                      </div>
+                    </div>
+                    <span
+                      className="text-[11px] px-2 py-0.5 rounded border shrink-0"
+                      style={{ color: "var(--text-secondary)", backgroundColor: "var(--bg-subtle)" }}
+                    >
+                      {r.status}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ) : activeTab === "sessions" ? (
         <div className="surface-card rounded-xl p-5">

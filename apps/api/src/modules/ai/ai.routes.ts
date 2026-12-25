@@ -2,10 +2,12 @@ import { Router, type Response } from "express";
 import {
   aiAskSchema,
   aiEvaluateSchema,
+  ttsRequestSchema,
   type AIAskInput,
   type AIAskResultDTO,
   type AIEvaluateInput,
   type AIEvaluateResultDTO,
+  type TTSRequestInput,
 } from "@axiara/shared";
 import { prisma } from "../../lib/prisma.js";
 import { NotFoundError } from "../../lib/errors.js";
@@ -16,6 +18,7 @@ import { getOwnedTopicOrThrow } from "../learning-content/learning-content.servi
 import { retrieveRelevantPages } from "./retrieval.service.js";
 import { askTutorWithSarvam } from "./tutor.service.js";
 import { evaluateLearnerAnswerWithSarvam } from "./feedback.service.js";
+import { synthesizeSpeechWithBulbul } from "./tts.service.js";
 
 export const aiRouter = Router();
 aiRouter.use(requireAuth);
@@ -182,6 +185,50 @@ aiRouter.post(
               err && typeof err === "object" && "code" in err
                 ? String((err as { code: unknown }).code)
                 : "FEEDBACK_ERROR",
+          },
+        })
+        .catch(() => {});
+      throw err;
+    }
+  },
+);
+
+aiRouter.post(
+  "/tts",
+  validateBody(ttsRequestSchema),
+  async (req: AuthenticatedRequest, res: Response) => {
+    const body = req.body as TTSRequestInput;
+    const userId = req.authUser!.id;
+    const startedAt = Date.now();
+    try {
+      const audio = await synthesizeSpeechWithBulbul(body);
+      await prisma.aIInteraction
+        .create({
+          data: {
+            userId,
+            operation: "TTS_EXPLANATION",
+            mode: body.languageCode,
+            model: audio.model,
+            promptVersion: "bulbul-rest-v1",
+            latencyMs: Date.now() - startedAt,
+            status: "SUCCEEDED",
+          },
+        })
+        .catch(() => {});
+      sendSuccess(res, audio, 200);
+    } catch (err) {
+      await prisma.aIInteraction
+        .create({
+          data: {
+            userId,
+            operation: "TTS_EXPLANATION",
+            mode: body.languageCode,
+            latencyMs: Date.now() - startedAt,
+            status: "FAILED",
+            errorCode:
+              err && typeof err === "object" && "code" in err
+                ? String((err as { code: unknown }).code)
+                : "TTS_ERROR",
           },
         })
         .catch(() => {});

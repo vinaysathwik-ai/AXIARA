@@ -148,13 +148,21 @@ export function DocumentDetailPage() {
             <span>{doc.chaptersCount > 0 ? "Edit Outline" : "Build Outline"}</span>
           </Link>
           {doc.topicsCount > 0 && (
-            <Link
-              to={`/documents/${doc.id}/learn`}
-              className="btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-[13px] font-medium"
-            >
-              <Play className="w-3.5 h-3.5" />
-              <span>{doc.lastTopicId ? "Continue Studying" : "Start Studying"}</span>
-            </Link>
+            <>
+              <Link
+                to={`/revisions?documentId=${doc.id}`}
+                className="btn-secondary inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-[13px] font-medium"
+              >
+                <span>Revise</span>
+              </Link>
+              <Link
+                to={`/documents/${doc.id}/learn`}
+                className="btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-[13px] font-medium"
+              >
+                <Play className="w-3.5 h-3.5" />
+                <span>{doc.lastTopicId ? "Continue Studying" : "Start Studying"}</span>
+              </Link>
+            </>
           )}
         </div>
       </div>

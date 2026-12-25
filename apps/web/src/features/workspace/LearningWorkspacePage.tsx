@@ -4,16 +4,19 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
   ArrowRight,
+  CalendarPlus,
   ChevronDown,
   ChevronRight,
   MessageSquare,
   RefreshCw,
   Sparkles,
+  Volume2,
 } from "lucide-react";
 import type {
   DocumentProgressDTO,
   LearningStatus,
   LessonDepth,
+  TTSResponseDTO,
   TopicContentDTO,
   TopicWorkspaceDTO,
 } from "@axiara/shared";
@@ -95,6 +98,7 @@ export function LearningWorkspacePage() {
     null,
   );
   const [lessonError, setLessonError] = useState<string | null>(null);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [collapsedChapters, setCollapsedChapters] = useState<
     Record<string, boolean>
   >({});
@@ -150,6 +154,28 @@ export function LearningWorkspacePage() {
       await queryClient.invalidateQueries({ queryKey: ["documents"] });
       await queryClient.invalidateQueries({ queryKey: ["calendar"] });
       await queryClient.invalidateQueries({ queryKey: ["library"] });
+    },
+  });
+
+  const ttsMutation = useMutation({
+    mutationFn: (text: string) =>
+      apiFetch<TTSResponseDTO>("/ai/tts", {
+        method: "POST",
+        body: JSON.stringify({
+          text: text.slice(0, 2400),
+          languageCode: "en-IN",
+        }),
+      }),
+    onSuccess: (res) => {
+      setLessonError(null);
+      setAudioUrl(`data:${res.mimeType};base64,${res.audioBase64}`);
+    },
+    onError: (err) => {
+      setLessonError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Bulbul text-to-speech is unavailable.",
+      );
     },
   });
 
@@ -224,6 +250,14 @@ export function LearningWorkspacePage() {
               </option>
             ))}
           </select>
+
+          <Link
+            to={`/calendar?documentId=${ws.topic.documentId}`}
+            className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[12.5px] font-medium"
+          >
+            <CalendarPlus className="w-3.5 h-3.5" />
+            <span>Schedule</span>
+          </Link>
 
           <button
             type="button"
@@ -408,6 +442,19 @@ export function LearningWorkspacePage() {
                   <>
                     <button
                       type="button"
+                      disabled={ttsMutation.isPending}
+                      onClick={() =>
+                        ttsMutation.mutate(
+                          `${ws.topic.title}. ${activeLesson.simpleExplanation ?? ""} ${activeLesson.formalDefinition ?? ""}`,
+                        )
+                      }
+                      className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[12px] font-medium disabled:opacity-60"
+                    >
+                      <Volume2 className="w-3 h-3" />
+                      <span>{ttsMutation.isPending ? "Audio…" : "Listen"}</span>
+                    </button>
+                    <button
+                      type="button"
                       disabled={generateMutation.isPending}
                       onClick={() => generateMutation.mutate("SIMPLER")}
                       className="btn-secondary px-2.5 py-1 rounded-md text-[12px] font-medium disabled:opacity-60"
@@ -447,6 +494,15 @@ export function LearningWorkspacePage() {
                 }}
               >
                 {lessonError}
+              </div>
+            )}
+
+            {audioUrl && (
+              <div className="surface-subtle rounded-lg p-3 flex items-center gap-3">
+                <span className="text-[12px] font-medium" style={{ color: "var(--text-muted)" }}>
+                  Bulbul Audio
+                </span>
+                <audio controls src={audioUrl} className="flex-1 h-8" />
               </div>
             )}
 
