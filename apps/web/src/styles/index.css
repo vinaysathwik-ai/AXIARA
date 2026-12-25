@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #faf9f7;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f3f1ed;
+  --bg-hover: #ece9e3;
+  --border-subtle: #e5e1d9;
+  --border-strong: #d0cabf;
+  --text-primary: #1a1917;
+  --text-secondary: #57534c;
+  --text-muted: #847e74;
+  --accent: #1a1917;
+  --accent-fg: #faf9f7;
+  --accent-hover: #2f2d29;
+  --ring: #847e74;
+  --danger-bg: #f8efef;
+  --danger-border: #d9b8b8;
+  --danger-text: #7a2e2e;
+}
+
+.dark {
+  --bg-canvas: #141413;
+  --bg-surface: #1b1b19;
+  --bg-subtle: #232320;
+  --bg-hover: #2c2c28;
+  --border-subtle: #2f2e2b;
+  --border-strong: #43413c;
+  --text-primary: #f2f0ec;
+  --text-secondary: #b5b0a7;
+  --text-muted: #807a71;
+  --accent: #f2f0ec;
+  --accent-fg: #141413;
+  --accent-hover: #ddd9d1;
+  --ring: #807a71;
+  --danger-bg: #2a1d1d;
+  --danger-border: #5c3838;
+  --danger-text: #e2b4b4;
+}
+
+@layer base {
+  html,
+  body {
+    font-family:
+      "Inter",
+      ui-sans-serif,
+      system-ui,
+      -apple-system,
+      BlinkMacSystemFont,
+      "Segoe UI",
+      sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  * {
+    border-color: var(--border-subtle);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle restrained surface utilities */
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.surface-subtle {
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  transition: background-color 140ms ease, opacity 140ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.btn-secondary {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
+}
+
+.fade-in {
+  animation: rxFadeIn 180ms ease-out;
+}
+
+@keyframes rxFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

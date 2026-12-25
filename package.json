@@ -1,0 +1,32 @@
+{
+  "name": "recallx",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RecallX — Personal Knowledge and Intelligent Learning Workspace",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "npm run build --workspace=@recallx/shared && concurrently -k -n api,web -c cyan,magenta \"npm run dev --workspace=@recallx/api\" \"npm run dev --workspace=@recallx/web\"",
+    "dev:api": "npm run dev --workspace=@recallx/api",
+    "dev:web": "npm run dev --workspace=@recallx/web",
+    "build": "npm run build --workspace=@recallx/shared && npm run build --workspace=@recallx/api && npm run build --workspace=@recallx/web",
+    "typecheck": "npm run typecheck --workspace=@recallx/shared && npm run typecheck --workspace=@recallx/api && npm run typecheck --workspace=@recallx/web",
+    "test": "npm run test --workspace=@recallx/api",
+    "infra:up": "docker compose -f infra/docker-compose.yml up -d",
+    "infra:down": "docker compose -f infra/docker-compose.yml down",
+    "infra:status": "docker compose -f infra/docker-compose.yml ps",
+    "db:generate": "npm run db:generate --workspace=@recallx/api",
+    "db:migrate": "npm run db:migrate --workspace=@recallx/api",
+    "db:seed": "npm run db:seed --workspace=@recallx/api",
+    "db:studio": "npm run db:studio --workspace=@recallx/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.3"
+  }
+}

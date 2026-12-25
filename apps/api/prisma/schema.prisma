@@ -1,0 +1,441 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum ThemePreference {
+  LIGHT
+  DARK
+  SYSTEM
+}
+
+enum ProcessingStatus {
+  UPLOADED
+  QUEUED
+  PARSING
+  ANALYZING
+  READY
+  FAILED
+}
+
+enum OutlineStatus {
+  DRAFT
+  APPROVED
+}
+
+enum ProcessingJobStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum TopicContentStatus {
+  GENERATING
+  READY
+  FAILED
+}
+
+enum NoteKind {
+  DEFINITION
+  EXPLANATION
+  EXAMPLE
+  GENERAL
+}
+
+enum DiagramFormat {
+  MERMAID
+  SVG
+  IMAGE
+}
+
+enum DiagramAuthorType {
+  USER
+  AI
+}
+
+enum LearningStatus {
+  NOT_STARTED
+  LEARNING
+  COMPLETED
+  NEEDS_REVISION
+}
+
+enum RevisionScope {
+  DOCUMENT
+  CHAPTER
+  TOPIC
+}
+
+enum RevisionMode {
+  QUICK
+  DETAILED
+}
+
+enum RevisionStatus {
+  GENERATING
+  READY
+  FAILED
+}
+
+enum RevisionScheduleStatus {
+  SCHEDULED
+  COMPLETED
+  MISSED
+  CANCELLED
+}
+
+enum AIOperation {
+  DOCUMENT_PARSE
+  OUTLINE_EXTRACTION
+  LESSON_GENERATION
+  QA_DOC_ONLY
+  QA_EXPANDED
+  LEARNING_FEEDBACK
+  REVISION_QUICK
+  REVISION_DETAILED
+  TTS_EXPLANATION
+  STT_NOTE
+}
+
+// ---------------------------------------------------------------------------
+// Core Auth & User Models
+// ---------------------------------------------------------------------------
+
+model User {
+  id              String          @id @default(cuid())
+  email           String          @unique
+  passwordHash    String
+  name            String
+  themePreference ThemePreference @default(SYSTEM)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  sessions          Session[]
+  documents         Document[]
+  notes             Note[]
+  diagrams          Diagram[]
+  learningProgress  LearningProgress[]
+  revisions         Revision[]
+  revisionSchedules RevisionSchedule[]
+  aiInteractions    AIInteraction[]
+
+  @@index([email])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  userAgent String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// ---------------------------------------------------------------------------
+// Documents & Processing
+// ---------------------------------------------------------------------------
+
+model Document {
+  id               String           @id @default(cuid())
+  userId           String
+  title            String
+  originalFilename String
+  storageKey       String           @unique
+  mimeType         String           @default("application/pdf")
+  fileSizeBytes    Int
+  sha256           String?
+  pageCount        Int?
+  processingStatus ProcessingStatus @default(UPLOADED)
+  outlineStatus    OutlineStatus    @default(DRAFT)
+  lastAccessedAt   DateTime?
+  lastTopicId      String?
+  deletedAt        DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  user              User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  processingJobs    DocumentProcessingJob[]
+  pages             DocumentPage[]
+  chapters          Chapter[]
+  topics            Topic[]
+  notes             Note[]
+  revisions         Revision[]
+  revisionSchedules RevisionSchedule[]
+  aiInteractions    AIInteraction[]
+
+  @@index([userId, deletedAt, lastAccessedAt])
+  @@index([userId, processingStatus])
+}
+
+model DocumentProcessingJob {
+  id            String              @id @default(cuid())
+  documentId    String
+  queueJobId    String?
+  externalJobId String?
+  stage         String
+  status        ProcessingJobStatus @default(PENDING)
+  attemptCount  Int                 @default(0)
+  errorMessage  String?
+  startedAt     DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId, createdAt])
+  @@index([externalJobId])
+}
+
+model DocumentPage {
+  id                String   @id @default(cuid())
+  documentId        String
+  pageNumber        Int
+  contentMarkdown   String
+  hasTables         Boolean  @default(false)
+  hasDiagrams       Boolean  @default(false)
+  extractionQuality Float?
+  createdAt         DateTime @default(now())
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, pageNumber])
+  @@index([documentId])
+}
+
+// ---------------------------------------------------------------------------
+// Chapters, Topics & Learning Content (AI vs. User Strictly Separated)
+// ---------------------------------------------------------------------------
+
+model Chapter {
+  id              String   @id @default(cuid())
+  documentId      String
+  title           String
+  summary         String?
+  orderIndex      Int
+  sourcePageStart Int?
+  sourcePageEnd   Int?
+  isApproved      Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  topics   Topic[]
+
+  @@index([documentId, orderIndex])
+}
+
+model Topic {
+  id            String   @id @default(cuid())
+  documentId    String
+  chapterId     String
+  parentTopicId String?
+  title         String
+  orderIndex    Int
+  sourcePages   Int[]    @default([])
+  isUserCreated Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  document          Document           @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  chapter           Chapter            @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  parentTopic       Topic?             @relation("SubTopics", fields: [parentTopicId], references: [id], onDelete: SetNull)
+  subTopics         Topic[]            @relation("SubTopics")
+  contents          TopicContent[]
+  notes             Note[]
+  diagrams          Diagram[]
+  learningProgress  LearningProgress[]
+  revisionItems     RevisionItem[]
+  revisionSchedules RevisionSchedule[]
+  aiInteractions    AIInteraction[]
+
+  @@index([chapterId, orderIndex])
+  @@index([documentId])
+}
+
+model TopicContent {
+  id                String             @id @default(cuid())
+  topicId           String
+  version           Int
+  isCurrent         Boolean            @default(true)
+  status            TopicContentStatus @default(GENERATING)
+  simpleExplanation String?
+  formalDefinition  String?
+  detailedContent   String?
+  examplesJson      Json?
+  keyPointsJson     Json?
+  technicalJson     Json?
+  visualizationJson Json?
+  sourceRefsJson    Json?
+  model             String?
+  promptVersion     String?
+  errorMessage      String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@unique([topicId, version])
+  @@index([topicId, isCurrent])
+}
+
+model Note {
+  id         String   @id @default(cuid())
+  userId     String
+  documentId String
+  topicId    String
+  kind       NoteKind @default(GENERAL)
+  content    String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  topic    Topic    @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@index([userId, topicId, kind])
+  @@index([userId, documentId])
+}
+
+model Diagram {
+  id         String            @id @default(cuid())
+  userId     String
+  topicId    String
+  title      String
+  format     DiagramFormat     @default(MERMAID)
+  authorType DiagramAuthorType @default(USER)
+  sourceData String?
+  storageKey String?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@index([userId, topicId])
+}
+
+// ---------------------------------------------------------------------------
+// Progress, Revisions & Scheduling
+// ---------------------------------------------------------------------------
+
+model LearningProgress {
+  id            String         @id @default(cuid())
+  userId        String
+  topicId       String
+  status        LearningStatus @default(NOT_STARTED)
+  lastStudiedAt DateTime?
+  completedAt   DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, topicId])
+  @@index([userId, status])
+  @@index([userId, lastStudiedAt])
+}
+
+model Revision {
+  id               String         @id @default(cuid())
+  userId           String
+  documentId       String
+  scope            RevisionScope
+  scopeId          String
+  mode             RevisionMode
+  version          Int
+  title            String
+  status           RevisionStatus @default(GENERATING)
+  contentJson      Json?
+  exportStorageKey String?
+  model            String?
+  promptVersion    String?
+  errorMessage     String?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document  Document           @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  items     RevisionItem[]
+  schedules RevisionSchedule[]
+
+  @@unique([documentId, scope, scopeId, mode, version])
+  @@index([userId, documentId, createdAt])
+}
+
+model RevisionItem {
+  id               String  @id @default(cuid())
+  revisionId       String
+  topicId          String?
+  includedUserNote Boolean @default(false)
+
+  revision Revision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  topic    Topic?   @relation(fields: [topicId], references: [id], onDelete: SetNull)
+
+  @@index([revisionId])
+}
+
+model RevisionSchedule {
+  id           String                 @id @default(cuid())
+  userId       String
+  documentId   String
+  topicId      String?
+  revisionId   String?
+  scheduledFor DateTime
+  status       RevisionScheduleStatus @default(SCHEDULED)
+  completedAt  DateTime?
+  notes        String?
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Document  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  topic    Topic?    @relation(fields: [topicId], references: [id], onDelete: SetNull)
+  revision Revision? @relation(fields: [revisionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, scheduledFor])
+  @@index([userId, status])
+}
+
+// ---------------------------------------------------------------------------
+// AI Observability & Usage Tracking (No Raw Secrets / Sensitive Content)
+// ---------------------------------------------------------------------------
+
+model AIInteraction {
+  id             String      @id @default(cuid())
+  userId         String
+  documentId     String?
+  topicId        String?
+  operation      AIOperation
+  mode           String?
+  model          String?
+  promptVersion  String?
+  latencyMs      Int?
+  tokenUsageJson Json?
+  status         String
+  errorCode      String?
+  createdAt      DateTime    @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+  topic    Topic?    @relation(fields: [topicId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([documentId, operation])
+}

@@ -1,0 +1,96 @@
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import cookieParser from "cookie-parser";
+import { pinoHttp } from "pino-http";
+import { env, isTest } from "./config/env.js";
+import { logger } from "./config/logger.js";
+import { prisma } from "./lib/prisma.js";
+import { sendSuccess } from "./lib/response.js";
+import { requestIdMiddleware } from "./middleware/requestId.js";
+import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import { authRouter } from "./modules/auth/auth.routes.js";
+import { usersRouter } from "./modules/users/users.routes.js";
+import {
+  calendarRouter,
+  dashboardRouter,
+} from "./modules/dashboard/dashboard.routes.js";
+
+export function createApp(): express.Express {
+  const app = express();
+
+  if (env.TRUST_PROXY > 0) {
+    app.set("trust proxy", env.TRUST_PROXY);
+  }
+
+  app.use(requestIdMiddleware);
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: "same-site" },
+    }),
+  );
+
+  const allowedOrigins = env.WEB_ORIGIN.split(",")
+    .map((o) => o.trim())
+    .filter(Boolean);
+  app.use(
+    cors({
+      origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+          callback(null, true);
+          return;
+        }
+        callback(null, false);
+      },
+      credentials: true,
+    }),
+  );
+
+  app.use(express.json({ limit: "2mb" }));
+  app.use(express.urlencoded({ extended: false }));
+  app.use(cookieParser());
+
+  if (!isTest) {
+    app.use(
+      pinoHttp({
+        logger,
+        genReqId: (_req, res) => String(res.locals.requestId ?? ""),
+        autoLogging: {
+          ignore: (req) => req.url === "/api/health",
+        },
+      }),
+    );
+  }
+
+  // Health endpoint
+  app.get("/api/health", async (_req, res) => {
+    let dbStatus: "ok" | "error" = "ok";
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+    } catch {
+      dbStatus = "error";
+    }
+
+    sendSuccess(
+      res,
+      {
+        status: dbStatus === "ok" ? "ok" : "degraded",
+        service: "recallx-api",
+        database: dbStatus,
+        timestamp: new Date().toISOString(),
+      },
+      dbStatus === "ok" ? 200 : 503,
+    );
+  });
+
+  // Domain module routes
+  app.use("/api/auth", authRouter);
+  app.use("/api/users", usersRouter);
+  app.use("/api/dashboard", dashboardRouter);
+  app.use("/api/calendar", calendarRouter);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}
