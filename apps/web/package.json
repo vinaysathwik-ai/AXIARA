@@ -13,6 +13,7 @@
     "@axiara/shared": "0.1.0",
     "@tanstack/react-query": "^5.66.0",
     "lucide-react": "^0.475.0",
+    "mermaid": "^11.17.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.2.0",

@@ -49,8 +49,27 @@ All endpoints require authentication and strictly enforce `document.userId === r
 - `GET /api/documents/:documentId/outline` — Fetches chapters, topics, and verified source page numbers.
 - `PATCH /api/documents/:documentId/outline` — Transactional save supporting rename, add, remove, reorder, moving topics between chapters (preserving topic IDs), and `approve: true`.
 
-## Planned Endpoints (Phases 3–4)
-- Topics, lessons & notes (`/api/topics/*`, `/api/notes/*`)
-- Contextual AI & feedback (`/api/ai/*`)
+## Learning Workspace, Notes, Diagrams & Progress (Phase 3)
+All endpoints require authentication and strictly enforce resource ownership.
+
+- `GET /api/topics/:topicId` — Returns topic metadata, chapter/topic sidebar navigation, current AI lesson, version metadata, learner notes, learner diagrams, and progress status. Updates `Document.lastTopicId` to preserve reading position.
+- `PATCH /api/topics/:topicId` — Body: `{ title }`. Renames topic.
+- `GET /api/topics/:topicId/content` — Lists all versioned AI lessons (`TopicContent`) for the topic.
+- `POST /api/topics/:topicId/generate-lesson` — Body: `{ depth?: "STANDARD" | "SIMPLER" | "DEEPER" }`. Generates and persists a new versioned lesson via Sarvam 105B grounded in retrieved `DocumentPage` excerpts. Never overwrites learner notes or diagrams. Returns `503` if `SARVAM_API_KEY` is missing.
+- `GET /api/topics/:topicId/notes` — Lists learner notes for a topic.
+- `POST /api/topics/:topicId/notes` — Body: `{ kind: "DEFINITION" | "EXPLANATION" | "EXAMPLE" | "GENERAL", content }`.
+- `PATCH /api/notes/:noteId` — Updates a learner note (used by autosave + explicit Save).
+- `DELETE /api/notes/:noteId` — Deletes a learner note.
+- `POST /api/topics/:topicId/diagrams` — Body: `{ title, format?: "MERMAID" | "SVG" | "IMAGE", sourceData }`.
+- `PATCH /api/diagrams/:diagramId` / `DELETE /api/diagrams/:diagramId` — Updates/deletes learner diagram.
+- `PATCH /api/topics/:topicId/progress` — Body: `{ status: "NOT_STARTED" | "LEARNING" | "COMPLETED" | "NEEDS_REVISION" }`.
+- `GET /api/documents/:documentId/progress` — Returns topic, chapter, and document progress rollups plus `lastTopicId`.
+- `GET /api/library/overview` — Real backend data for Library tabs (*Learning Sessions*, *Notes*, *Completed Topics*).
+
+## Contextual AI Tutor & Feedback (Phase 3)
+- `POST /api/ai/ask` — Body: `{ documentId, topicId?, question, mode: "DOCUMENT_ONLY" | "EXPANDED" }`. Uses page-level retrieval from `DocumentPage`; separates `source_based_information` from `supplementary_information` and clamps page citations.
+- `POST /api/ai/evaluate` — Body: `{ topicId, kind, userAnswer }`. Evaluates learner's own definition/explanation against retrieved source pages and returns constructive diagnostic feedback without overwriting the learner's original answer.
+
+## Planned Endpoints (Phase 4)
 - Revisions & PDF export (`/api/revisions/*`)
 - Revision schedules (`/api/revision-schedules/*`)

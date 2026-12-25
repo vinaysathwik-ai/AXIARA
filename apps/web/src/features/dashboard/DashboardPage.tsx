@@ -150,7 +150,7 @@ export function DashboardPage() {
                 {summaryQuery.data?.pendingTopics.map((topic) => (
                   <li key={topic.topicId} className="py-2.5 first:pt-0 last:pb-0">
                     <Link
-                      to={`/documents/${topic.documentId}/outline`}
+                      to={`/documents/${topic.documentId}/learn/${topic.topicId}`}
                       className="flex items-center justify-between gap-3 group"
                     >
                       <div className="min-w-0">
@@ -272,9 +272,12 @@ export function DashboardPage() {
               <ul className="divide-y">
                 {summaryQuery.data?.recentLessons.map((lesson) => (
                   <li key={lesson.topicId} className="py-2.5 first:pt-0 last:pb-0">
-                    <div className="flex items-center justify-between gap-3">
+                    <Link
+                      to={`/documents/${lesson.documentId}/learn/${lesson.topicId}`}
+                      className="flex items-center justify-between gap-3 group"
+                    >
                       <div className="min-w-0">
-                        <div className="text-[13.5px] font-medium truncate">
+                        <div className="text-[13.5px] font-medium truncate group-hover:underline underline-offset-4">
                           {lesson.topicTitle}
                         </div>
                         <div
@@ -293,7 +296,7 @@ export function DashboardPage() {
                           { month: "short", day: "numeric" },
                         )}
                       </span>
-                    </div>
+                    </Link>
                   </li>
                 ))}
               </ul>

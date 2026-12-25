@@ -48,7 +48,22 @@
 - `npm run build` — Passed across `@axiara/shared`, `@axiara/api`, and `@axiara/web` (`vite build` succeeded in 3.34s).
 - `SARVAM_API_KEY` is currently empty in `.env`; live Sarvam API calls fail transparently with a configuration error rather than returning fake outputs.
 
+## Phase 3: Learning Workspace & AI Tutor
+- [x] Shared Zod contracts & DTOs (`packages/shared/src/schemas/learning.ts`) for adaptive AI lessons, tutor Q&A, feedback, notes, diagrams, progress rollups, and library overview
+- [x] Page-level retrieval & citation clamping (`apps/api/src/modules/ai/retrieval.service.ts`) — prioritizes explicit page mentions, topic `sourcePages`, neighbors, and keyword scoring without dumping entire PDFs
+- [x] Sarvam 105B AI services: `lesson-generator.service.ts` (`STANDARD` / `SIMPLER` / `DEEPER`), `tutor.service.ts` (`DOCUMENT_ONLY` vs. `EXPANDED`), `feedback.service.ts` (constructive feedback, never overwrites learner answers)
+- [x] Backend routes & services: `/api/topics/*`, `/api/notes/*`, `/api/diagrams/*`, `/api/documents/:documentId/progress`, `/api/ai/ask`, `/api/ai/evaluate`, `/api/library/overview`
+- [x] Frontend Learning Workspace (`apps/web/src/features/workspace/`): chapter/topic sidebar with progress bars, resume-last-topic entry route, adaptive AI lesson view with version selector & Simpler/Deeper/Regenerate, safe Mermaid renderer (`securityLevel: "strict"`), My Knowledge panel (My Definition/Explanation/Examples/Notes with autosave + Save + AI Feedback + My Diagram), Contextual AI Tutor drawer
+- [x] Wired real backend data to Library tabs (*Learning Sessions*, *Notes*, *Completed Topics*), Dashboard Pending/Recent links, and Document/Outline **Start / Continue Studying** actions
+- [x] Added `apps/api/src/phase3.test.ts` (unit tests + live DB integration tests gated on Docker Postgres availability)
+- [ ] Run live PostgreSQL integration tests (Phase 1–3) once Docker Desktop is started
+- [ ] Run live Sarvam 105B end-to-end test once `SARVAM_API_KEY` is added to `.env`
+
+### Phase 3 Verification Log (2026-12-25)
+- `npm run typecheck` — Passed across `@axiara/shared`, `@axiara/api`, and `@axiara/web`.
+- `npm run test --workspace=@axiara/api -- src/phase3.test.ts` — **3/3 unit tests passed** (retrieval page ranking, citation clamping, Zod lesson/tutor/feedback contracts). The 1 DB integration test was cleanly skipped because Docker Desktop is currently stopped.
+- `npm run build` — Passed across `@axiara/shared`, `@axiara/api`, and `@axiara/web` (`vite build` succeeded in 12.31s with lazy-split Mermaid diagram chunks).
+
 ## Upcoming Phases
-- **Phase 3:** Learning Workspace & AI Tutor
 - **Phase 4:** Revision Center, Headless Chromium PDF Export & Scheduling
 - **Phase 5:** End-to-End Integration, Security Testing & Cloud Deployment

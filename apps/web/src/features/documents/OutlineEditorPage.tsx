@@ -225,6 +225,14 @@ export function OutlineEditorPage() {
             <Check className="w-3.5 h-3.5" />
             <span>Approve Outline</span>
           </button>
+          {outlineQuery.data?.chapters.some((c) => c.topics.length > 0) && (
+            <Link
+              to={`/documents/${documentId}/learn`}
+              className="btn-secondary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-[13px] font-medium"
+            >
+              Open Workspace
+            </Link>
+          )}
         </div>
       </div>
 

@@ -21,6 +21,9 @@ import {
   updateOutlineController,
   uploadDocumentController,
 } from "./documents.controller.js";
+import { getDocumentProgressRollup } from "../learning-content/learning-content.service.js";
+import type { AuthenticatedRequest } from "../../middleware/auth.js";
+import { sendSuccess } from "../../lib/response.js";
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -73,4 +76,14 @@ documentsRouter.patch(
   "/:documentId/outline",
   validateBody(updateOutlineSchema),
   updateOutlineController,
+);
+documentsRouter.get(
+  "/:documentId/progress",
+  async (req: AuthenticatedRequest, res) => {
+    const progress = await getDocumentProgressRollup(
+      req.authUser!.id,
+      String(req.params.documentId),
+    );
+    sendSuccess(res, progress, 200);
+  },
 );

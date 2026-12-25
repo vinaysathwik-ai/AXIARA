@@ -16,6 +16,13 @@ import {
   dashboardRouter,
 } from "./modules/dashboard/dashboard.routes.js";
 import { documentsRouter } from "./modules/documents/documents.routes.js";
+import {
+  diagramsRouter,
+  notesRouter,
+  topicsRouter,
+} from "./modules/learning-content/learning.routes.js";
+import { aiRouter } from "./modules/ai/ai.routes.js";
+import { libraryRouter } from "./modules/library/library.routes.js";
 
 export function createApp(): express.Express {
   const app = express();
@@ -90,6 +97,11 @@ export function createApp(): express.Express {
   app.use("/api/dashboard", dashboardRouter);
   app.use("/api/calendar", calendarRouter);
   app.use("/api/documents", documentsRouter);
+  app.use("/api/topics", topicsRouter);
+  app.use("/api/notes", notesRouter);
+  app.use("/api/diagrams", diagramsRouter);
+  app.use("/api/ai", aiRouter);
+  app.use("/api/library", libraryRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

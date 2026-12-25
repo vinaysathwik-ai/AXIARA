@@ -10,7 +10,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import type { DocumentListItemDTO } from "@axiara/shared";
+import type { DocumentListItemDTO, LibraryOverviewDTO } from "@axiara/shared";
 import { apiFetch, ApiClientError } from "../../lib/api";
 
 const TABS = [
@@ -58,6 +58,12 @@ export function LibraryPage() {
         `/documents?${params.toString()}`,
       );
     },
+  });
+
+  const overviewQuery = useQuery<LibraryOverviewDTO>({
+    queryKey: ["library", "overview"],
+    queryFn: () => apiFetch<LibraryOverviewDTO>("/library/overview"),
+    enabled: activeTab !== "documents" && activeTab !== "revisions",
   });
 
   const uploadMutation = useMutation({
@@ -175,24 +181,129 @@ export function LibraryPage() {
         })}
       </div>
 
-      {activeTab !== "documents" ? (
+      {activeTab === "revisions" ? (
         <div className="surface-card rounded-xl p-8 space-y-2">
           <div
             className="text-[11.5px] font-medium uppercase tracking-wider"
             style={{ color: "var(--text-muted)" }}
           >
-            {activeTab === "revisions" ? "Phase 4 View" : "Phase 3 View"}
+            Phase 4 View
           </div>
           <h2 className="text-[16px] font-semibold tracking-tight">
-            {TABS.find((t) => t.id === activeTab)?.label}
+            Revision Materials
           </h2>
           <p
             className="text-[13.5px] max-w-xl"
             style={{ color: "var(--text-secondary)" }}
           >
-            This filtered library view populates automatically as you study
-            topics, save personal notes, and generate revisions in Phases 3 and 4.
+            Versioned Quick and Detailed revision packets and exported study PDFs
+            will appear here in Phase 4.
           </p>
+        </div>
+      ) : activeTab === "sessions" ? (
+        <div className="surface-card rounded-xl p-5">
+          {overviewQuery.isLoading ? (
+            <p className="text-[13.5px]" style={{ color: "var(--text-muted)" }}>
+              Loading learning sessions…
+            </p>
+          ) : (overviewQuery.data?.sessions.length ?? 0) === 0 ? (
+            <p className="text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
+              No study sessions recorded yet. Open a topic to begin learning.
+            </p>
+          ) : (
+            <ul className="divide-y">
+              {overviewQuery.data?.sessions.map((s) => (
+                <li key={s.topicId} className="py-3 first:pt-0 last:pb-0">
+                  <Link
+                    to={`/documents/${s.documentId}/learn/${s.topicId}`}
+                    className="flex items-center justify-between gap-3 group"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[14px] font-medium group-hover:underline underline-offset-4 truncate">
+                        {s.topicTitle}
+                      </div>
+                      <div className="text-[12.5px] truncate" style={{ color: "var(--text-muted)" }}>
+                        {s.documentTitle} · {s.chapterTitle}
+                      </div>
+                    </div>
+                    <span className="text-[11.5px] px-2 py-0.5 rounded border shrink-0" style={{ color: "var(--text-secondary)", backgroundColor: "var(--bg-subtle)" }}>
+                      {formatStatusLabel(s.status)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : activeTab === "notes" ? (
+        <div className="space-y-3">
+          {overviewQuery.isLoading ? (
+            <p className="text-[13.5px]" style={{ color: "var(--text-muted)" }}>
+              Loading your notes…
+            </p>
+          ) : (overviewQuery.data?.notes.length ?? 0) === 0 ? (
+            <div className="surface-card rounded-xl p-6 text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
+              No personal notes saved yet. Add definitions, explanations, or notes inside any topic.
+            </div>
+          ) : (
+            overviewQuery.data?.notes.map((n) => (
+              <Link
+                key={n.id}
+                to={`/documents/${n.documentId}/learn/${n.topicId}`}
+                className="block surface-card rounded-xl p-4 space-y-1.5 hover:border-[var(--border-strong)] transition-colors"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13.5px] font-semibold">{n.topicTitle}</span>
+                  <span className="text-[11px] px-2 py-0.5 rounded border" style={{ color: "var(--text-muted)" }}>
+                    {n.kind}
+                  </span>
+                </div>
+                <p className="text-[13px] line-clamp-3" style={{ color: "var(--text-secondary)" }}>
+                  {n.content}
+                </p>
+                <div className="text-[11.5px]" style={{ color: "var(--text-muted)" }}>
+                  {n.documentTitle} · Updated {new Date(n.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                </div>
+              </Link>
+            ))
+          )}
+        </div>
+      ) : activeTab === "completed" ? (
+        <div className="surface-card rounded-xl p-5">
+          {overviewQuery.isLoading ? (
+            <p className="text-[13.5px]" style={{ color: "var(--text-muted)" }}>
+              Loading completed topics…
+            </p>
+          ) : (overviewQuery.data?.completedTopics.length ?? 0) === 0 ? (
+            <p className="text-[13.5px]" style={{ color: "var(--text-secondary)" }}>
+              No completed topics yet. Mark topics Completed as you master them.
+            </p>
+          ) : (
+            <ul className="divide-y">
+              {overviewQuery.data?.completedTopics.map((c) => (
+                <li key={c.topicId} className="py-3 first:pt-0 last:pb-0">
+                  <Link
+                    to={`/documents/${c.documentId}/learn/${c.topicId}`}
+                    className="flex items-center justify-between gap-3 group"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-[14px] font-medium group-hover:underline underline-offset-4 truncate">
+                        {c.topicTitle}
+                      </div>
+                      <div className="text-[12.5px] truncate" style={{ color: "var(--text-muted)" }}>
+                        {c.documentTitle} · {c.chapterTitle}
+                      </div>
+                    </div>
+                    {c.completedAt && (
+                      <span className="text-[12px] shrink-0" style={{ color: "var(--text-muted)" }}>
+                        {new Date(c.completedAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                      </span>
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ) : (
         <div className="space-y-6">
@@ -403,6 +514,14 @@ export function LibraryPage() {
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
+                    {doc.topicsCount > 0 && (
+                      <Link
+                        to={`/documents/${doc.id}/learn`}
+                        className="btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium"
+                      >
+                        <span>Study</span>
+                      </Link>
+                    )}
                     <Link
                       to={`/documents/${doc.id}`}
                       className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[13px] font-medium"
