@@ -57,10 +57,10 @@ export function AppLayout() {
               color: "var(--accent-fg)",
             }}
           >
-            R
+            A
           </span>
           <span className="font-semibold tracking-tight text-[15px]">
-            RecallX
+            AXIARA
           </span>
         </NavLink>
         <button
@@ -188,7 +188,7 @@ export function AppLayout() {
             <Menu className="w-5 h-5" />
           </button>
           <span className="font-semibold tracking-tight text-[15px]">
-            RecallX
+            AXIARA
           </span>
           <button
             type="button"

@@ -1,5 +1,5 @@
 import type { Response } from "express";
-import type { UpdateProfileInput } from "@recallx/shared";
+import type { UpdateProfileInput } from "@axiara/shared";
 import { sendSuccess } from "../../lib/response.js";
 import type { AuthenticatedRequest } from "../../middleware/auth.js";
 import { updateUserProfile } from "./users.service.js";

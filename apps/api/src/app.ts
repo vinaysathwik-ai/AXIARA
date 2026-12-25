@@ -76,7 +76,7 @@ export function createApp(): express.Express {
       res,
       {
         status: dbStatus === "ok" ? "ok" : "degraded",
-        service: "recallx-api",
+        service: "axiara-api",
         database: dbStatus,
         timestamp: new Date().toISOString(),
       },

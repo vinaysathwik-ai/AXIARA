@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { calendarQuerySchema } from "@recallx/shared";
+import { calendarQuerySchema } from "@axiara/shared";
 import { requireAuth } from "../../middleware/auth.js";
 import { validateQuery } from "../../middleware/validate.js";
 import {

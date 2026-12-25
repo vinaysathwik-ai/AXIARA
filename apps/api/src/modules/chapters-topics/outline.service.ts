@@ -1,7 +1,7 @@
 import type {
   DocumentOutlineDTO,
   UpdateOutlineInput,
-} from "@recallx/shared";
+} from "@axiara/shared";
 import { prisma } from "../../lib/prisma.js";
 import { NotFoundError } from "../../lib/errors.js";
 

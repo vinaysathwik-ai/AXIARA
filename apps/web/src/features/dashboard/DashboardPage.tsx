@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, BookOpen, CalendarClock, Clock, FilePlus2 } from "lucide-react";
-import type { DashboardSummaryDTO } from "@recallx/shared";
+import type { DashboardSummaryDTO } from "@axiara/shared";
 import { useAuth } from "../../app/AuthContext";
 import { apiFetch } from "../../lib/api";
 import { StudyCalendar } from "./StudyCalendar";

@@ -8,12 +8,12 @@ const app = createApp();
 const server = app.listen(env.PORT, () => {
   logger.info(
     { port: env.PORT, env: env.NODE_ENV, origin: env.WEB_ORIGIN },
-    "RecallX API server listening",
+    "AXIARA API server listening",
   );
 });
 
 async function shutdown(signal: string): Promise<void> {
-  logger.info({ signal }, "Shutting down RecallX API server");
+  logger.info({ signal }, "Shutting down AXIARA API server");
   server.close(async () => {
     await prisma.$disconnect().catch((err) => {
       logger.error({ err }, "Error disconnecting Prisma");

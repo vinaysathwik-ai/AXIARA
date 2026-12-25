@@ -53,7 +53,7 @@ export async function executeDocumentProcessingPipeline(
       filename: doc.originalFilename,
       language: language ?? "en-IN",
       digitalText,
-      idempotencyKey: `recallx-${processingJobId}`,
+      idempotencyKey: `axiara-${processingJobId}`,
       onJobCreated: async (externalJobId) => {
         await prisma.documentProcessingJob.update({
           where: { id: processingJobId },

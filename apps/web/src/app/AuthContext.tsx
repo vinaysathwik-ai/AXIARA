@@ -14,7 +14,7 @@ import type {
   RegisterInput,
   UpdateProfileInput,
   UserDTO,
-} from "@recallx/shared";
+} from "@axiara/shared";
 import { apiFetch, ApiClientError } from "../lib/api";
 import { useTheme } from "./ThemeContext";
 

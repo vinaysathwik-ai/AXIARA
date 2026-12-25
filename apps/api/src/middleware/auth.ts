@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import type { UserDTO } from "@recallx/shared";
+import type { UserDTO } from "@axiara/shared";
 import { env } from "../config/env.js";
 import { UnauthorizedError } from "../lib/errors.js";
 import { getSessionWithUser } from "../modules/auth/auth.service.js";

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
-import { loginSchema, registerSchema } from "@recallx/shared";
+import { loginSchema, registerSchema } from "@axiara/shared";
 import { isTest } from "../../config/env.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { validateBody } from "../../middleware/validate.js";

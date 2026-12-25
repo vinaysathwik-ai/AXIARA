@@ -1,5 +1,5 @@
 import type { Response } from "express";
-import type { CalendarQuery } from "@recallx/shared";
+import type { CalendarQuery } from "@axiara/shared";
 import { sendSuccess } from "../../lib/response.js";
 import type { AuthenticatedRequest } from "../../middleware/auth.js";
 import { getCalendarMonth, getDashboardSummary } from "./dashboard.service.js";

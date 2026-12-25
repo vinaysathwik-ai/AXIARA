@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import argon2 from "argon2";
 import type { User } from "@prisma/client";
-import type { LoginInput, RegisterInput, UserDTO } from "@recallx/shared";
+import type { LoginInput, RegisterInput, UserDTO } from "@axiara/shared";
 import { prisma } from "../../lib/prisma.js";
 import { env } from "../../config/env.js";
 import { ConflictError, UnauthorizedError } from "../../lib/errors.js";

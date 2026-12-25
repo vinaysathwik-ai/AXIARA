@@ -1,10 +1,10 @@
-# RecallX — Development Progress
+# AXIARA — Development Progress
 
 ## Phase 1: Foundation & Core Application
 - [x] Monorepo workspace structure (`apps/web`, `apps/api`, `packages/shared`, `infra/`, `docs/`)
 - [x] Docker Compose local infrastructure (PostgreSQL 16, Redis 7, SeaweedFS S3-compatible storage)
 - [x] Production API Dockerfile scaffold (`infra/Dockerfile.api`)
-- [x] Shared Zod schemas & DTO contracts (`@recallx/shared`)
+- [x] Shared Zod schemas & DTO contracts (`@axiara/shared`)
 - [x] Full normalized Prisma schema (15 models) covering Phases 1–4
 - [x] Express 5 backend core: Zod env validation, Pino redacted logger, Request ID, Helmet, CORS, centralized error handler, health check
 - [x] Secure authentication: `argon2id` hashing, SHA-256 hashed PostgreSQL sessions, `HttpOnly` cookie, rate limiting
@@ -19,13 +19,13 @@
 
 ### Verification Log (2026-12-25)
 - **Docker Compose (`infra/docker-compose.yml`):**
-  - `recallx-postgres` (`postgres:16-alpine`) — healthy on host port `5433` (mapped off `5432` to avoid conflict with host/WSL Postgres relay)
-  - `recallx-redis` (`redis:7-alpine`) — healthy on host port `6379`
-  - `recallx-storage` (`chrislusf/seaweedfs:latest`) — healthy on host port `9000` (S3-compatible gateway)
-- **Database Migration & Seed:** `20261225063443_init_phase1` applied cleanly; Prisma Client v6.19.3 generated; demo account `demo@recallx.local` seeded.
-- **Typecheck (`npm run typecheck`):** Passed across `@recallx/shared`, `@recallx/api`, and `@recallx/web`.
+  - `axiara-postgres` (`postgres:16-alpine`) — healthy on host port `5433` (mapped off `5432` to avoid conflict with host/WSL Postgres relay)
+  - `axiara-redis` (`redis:7-alpine`) — healthy on host port `6379`
+  - `axiara-storage` (`chrislusf/seaweedfs:latest`) — healthy on host port `9000` (S3-compatible gateway)
+- **Database Migration & Seed:** `20261225063443_init_phase1` applied cleanly; Prisma Client v6.19.3 generated; demo account `demo@axiara.local` seeded.
+- **Typecheck (`npm run typecheck`):** Passed across `@axiara/shared`, `@axiara/api`, and `@axiara/web`.
 - **Integration Tests (`npm run test`):** `apps/api/src/app.test.ts` — 4/4 passed against live PostgreSQL (`health`, `401` route protection, `argon2id` register/login/logout + `HttpOnly` cookie + profile/theme PATCH + dashboard/calendar + validation `422` + duplicate `409`, user isolation).
-- **Production Build (`npm run build`):** Passed across `@recallx/shared`, `@recallx/api`, and `@recallx/web` (`vite build` succeeded in 5.87s).
+- **Production Build (`npm run build`):** Passed across `@axiara/shared`, `@axiara/api`, and `@axiara/web` (`vite build` succeeded in 5.87s).
 
 ## Phase 2: Document Management & AI Understanding
 - [x] Shared Zod contracts & DTOs for documents, processing status, outline editing, and AI outline extraction (`packages/shared/src/schemas/documents.ts`)
@@ -43,9 +43,9 @@
 - [ ] Live end-to-end Sarvam PDF parsing test (pending `SARVAM_API_KEY` in `.env`)
 
 ### Phase 2 Verification Log (2026-12-25)
-- `npm run typecheck` — Passed across `@recallx/shared`, `@recallx/api`, and `@recallx/web`.
+- `npm run typecheck` — Passed across `@axiara/shared`, `@axiara/api`, and `@axiara/web`.
 - `npm run test` — **9/9 passed** (`app.test.ts`: 4/4, `phase2.test.ts`: 5/5) against live PostgreSQL + SeaweedFS S3.
-- `npm run build` — Passed across `@recallx/shared`, `@recallx/api`, and `@recallx/web` (`vite build` succeeded in 3.34s).
+- `npm run build` — Passed across `@axiara/shared`, `@axiara/api`, and `@axiara/web` (`vite build` succeeded in 3.34s).
 - `SARVAM_API_KEY` is currently empty in `.env`; live Sarvam API calls fail transparently with a configuration error rather than returning fake outputs.
 
 ## Upcoming Phases

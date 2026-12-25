@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { Prisma } from "@prisma/client";
 import multer from "multer";
-import type { ApiErrorBody } from "@recallx/shared";
+import type { ApiErrorBody } from "@axiara/shared";
 import { AppError, NotFoundError } from "../lib/errors.js";
 import { logger } from "../config/logger.js";
 import { isProduction } from "../config/env.js";

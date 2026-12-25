@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import type { LoginInput, RegisterInput } from "@recallx/shared";
+import type { LoginInput, RegisterInput } from "@axiara/shared";
 import { env, isProduction } from "../../config/env.js";
 import { sendSuccess } from "../../lib/response.js";
 import type { AuthenticatedRequest } from "../../middleware/auth.js";

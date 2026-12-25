@@ -28,7 +28,7 @@ const worker = new Worker<DocumentProcessingJobPayload>(
 worker.on("ready", () => {
   logger.info(
     { queue: DOCUMENT_PROCESSING_QUEUE, concurrency: 2 },
-    "RecallX BullMQ worker ready",
+    "AXIARA BullMQ worker ready",
   );
 });
 
@@ -44,7 +44,7 @@ worker.on("failed", (job, err) => {
 });
 
 async function shutdown(signal: string): Promise<void> {
-  logger.info({ signal }, "Shutting down RecallX worker");
+  logger.info({ signal }, "Shutting down AXIARA worker");
   await worker.close().catch(() => {});
   await connection.quit().catch(() => {});
   await prisma.$disconnect().catch(() => {});

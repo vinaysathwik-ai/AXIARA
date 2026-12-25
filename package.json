@@ -1,8 +1,8 @@
 {
-  "name": "recallx",
+  "name": "axiara",
   "version": "0.1.0",
   "private": true,
-  "description": "RecallX — Personal Knowledge and Intelligent Learning Workspace",
+  "description": "AXIARA — Personal Knowledge and Intelligent Learning Workspace",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -11,20 +11,20 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "dev": "npm run build --workspace=@recallx/shared && concurrently -k -n api,web -c cyan,magenta \"npm run dev --workspace=@recallx/api\" \"npm run dev --workspace=@recallx/web\"",
-    "dev:api": "npm run dev --workspace=@recallx/api",
-    "dev:worker": "npm run dev:worker --workspace=@recallx/api",
-    "dev:web": "npm run dev --workspace=@recallx/web",
-    "build": "npm run build --workspace=@recallx/shared && npm run build --workspace=@recallx/api && npm run build --workspace=@recallx/web",
-    "typecheck": "npm run typecheck --workspace=@recallx/shared && npm run typecheck --workspace=@recallx/api && npm run typecheck --workspace=@recallx/web",
-    "test": "npm run test --workspace=@recallx/api",
+    "dev": "npm run build --workspace=@axiara/shared && concurrently -k -n api,web -c cyan,magenta \"npm run dev --workspace=@axiara/api\" \"npm run dev --workspace=@axiara/web\"",
+    "dev:api": "npm run dev --workspace=@axiara/api",
+    "dev:worker": "npm run dev:worker --workspace=@axiara/api",
+    "dev:web": "npm run dev --workspace=@axiara/web",
+    "build": "npm run build --workspace=@axiara/shared && npm run build --workspace=@axiara/api && npm run build --workspace=@axiara/web",
+    "typecheck": "npm run typecheck --workspace=@axiara/shared && npm run typecheck --workspace=@axiara/api && npm run typecheck --workspace=@axiara/web",
+    "test": "npm run test --workspace=@axiara/api",
     "infra:up": "docker compose -f infra/docker-compose.yml up -d",
     "infra:down": "docker compose -f infra/docker-compose.yml down",
     "infra:status": "docker compose -f infra/docker-compose.yml ps",
-    "db:generate": "npm run db:generate --workspace=@recallx/api",
-    "db:migrate": "npm run db:migrate --workspace=@recallx/api",
-    "db:seed": "npm run db:seed --workspace=@recallx/api",
-    "db:studio": "npm run db:studio --workspace=@recallx/api"
+    "db:generate": "npm run db:generate --workspace=@axiara/api",
+    "db:migrate": "npm run db:migrate --workspace=@axiara/api",
+    "db:seed": "npm run db:seed --workspace=@axiara/api",
+    "db:studio": "npm run db:studio --workspace=@axiara/api"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

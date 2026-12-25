@@ -18,12 +18,12 @@ const app = createApp();
 const runId = Date.now();
 const userA = {
   name: "Doc Owner",
-  email: `owner.${runId}@recallx.test`,
+  email: `owner.${runId}@axiara.test`,
   password: "StrongPassword123",
 };
 const userB = {
   name: "Other User",
-  email: `other.${runId}@recallx.test`,
+  email: `other.${runId}@axiara.test`,
   password: "StrongPassword456",
 };
 

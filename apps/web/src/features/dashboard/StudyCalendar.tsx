@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { CalendarDayDTO, CalendarMonthDTO } from "@recallx/shared";
+import type { CalendarDayDTO, CalendarMonthDTO } from "@axiara/shared";
 import { apiFetch } from "../../lib/api";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];

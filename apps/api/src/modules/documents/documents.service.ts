@@ -5,7 +5,7 @@ import type {
   ProcessingJobDTO,
   ProcessingStatusDTO,
   StartProcessingInput,
-} from "@recallx/shared";
+} from "@axiara/shared";
 import { prisma } from "../../lib/prisma.js";
 import {
   ConflictError,

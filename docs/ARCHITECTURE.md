@@ -1,7 +1,7 @@
-# RecallX — Architecture
+# AXIARA — Architecture
 
 ## System Style
-RecallX is built as a **modular monolith** with a separate background worker process planned for Phase 2+. This avoids unnecessary microservice complexity while preserving clean module boundaries.
+AXIARA is built as a **modular monolith** with a separate background worker process planned for Phase 2+. This avoids unnecessary microservice complexity while preserving clean module boundaries.
 
 ```text
 React SPA (apps/web)

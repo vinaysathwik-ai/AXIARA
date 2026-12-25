@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import type { ThemePreference } from "@recallx/shared";
+import type { ThemePreference } from "@axiara/shared";
 import { useAuth } from "../../app/AuthContext";
 import { useTheme } from "../../app/ThemeContext";
 import { ApiClientError } from "../../lib/api";

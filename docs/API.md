@@ -1,4 +1,4 @@
-# RecallX — API Reference (Phase 1)
+# AXIARA — API Reference (Phase 1)
 
 All responses use a consistent JSON envelope:
 

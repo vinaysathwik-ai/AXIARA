@@ -1,4 +1,4 @@
-# RecallX — Database Design
+# AXIARA — Database Design
 
 Managed via **Prisma ORM** targeting **PostgreSQL 16**. Schema source: [apps/api/prisma/schema.prisma](../apps/api/prisma/schema.prisma).
 

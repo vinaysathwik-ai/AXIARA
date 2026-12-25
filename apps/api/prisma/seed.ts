@@ -4,14 +4,14 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
-  const email = "demo@recallx.local";
+  const email = "demo@axiara.local";
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
     console.log(`Seed user already exists: ${email}`);
     return;
   }
 
-  const passwordHash = await argon2.hash("RecallX2026!", {
+  const passwordHash = await argon2.hash("AXIARA2026!", {
     type: argon2.argon2id,
   });
 
@@ -24,7 +24,7 @@ async function main() {
     },
   });
 
-  console.log(`Created demo account: ${email} / RecallX2026!`);
+  console.log(`Created demo account: ${email} / AXIARA2026!`);
 }
 
 main()

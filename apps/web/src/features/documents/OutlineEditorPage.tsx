@@ -10,7 +10,7 @@ import {
   Save,
   Trash2,
 } from "lucide-react";
-import type { DocumentOutlineDTO } from "@recallx/shared";
+import type { DocumentOutlineDTO } from "@axiara/shared";
 import { apiFetch, ApiClientError } from "../../lib/api";
 
 interface EditableTopic {

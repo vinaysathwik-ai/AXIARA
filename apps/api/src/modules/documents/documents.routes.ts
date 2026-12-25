@@ -5,7 +5,7 @@ import {
   renameDocumentSchema,
   startProcessingSchema,
   updateOutlineSchema,
-} from "@recallx/shared";
+} from "@axiara/shared";
 import { env } from "../../config/env.js";
 import { BadRequestError } from "../../lib/errors.js";
 import { requireAuth } from "../../middleware/auth.js";

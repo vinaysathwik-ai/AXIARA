@@ -1,4 +1,4 @@
-import type { UpdateProfileInput, UserDTO } from "@recallx/shared";
+import type { UpdateProfileInput, UserDTO } from "@axiara/shared";
 import { prisma } from "../../lib/prisma.js";
 import { toUserDTO } from "../auth/auth.service.js";
 

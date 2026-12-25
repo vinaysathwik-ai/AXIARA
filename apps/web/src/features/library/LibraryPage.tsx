@@ -10,7 +10,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import type { DocumentListItemDTO } from "@recallx/shared";
+import type { DocumentListItemDTO } from "@axiara/shared";
 import { apiFetch, ApiClientError } from "../../lib/api";
 
 const TABS = [

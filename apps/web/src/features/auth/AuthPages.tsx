@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Moon, Sun } from "lucide-react";
-import { loginSchema, registerSchema } from "@recallx/shared";
+import { loginSchema, registerSchema } from "@axiara/shared";
 import { useAuth } from "../../app/AuthContext";
 import { useTheme } from "../../app/ThemeContext";
 import { ApiClientError } from "../../lib/api";
@@ -46,9 +46,9 @@ function AuthShell({
               color: "var(--accent-fg)",
             }}
           >
-            R
+            A
           </span>
-          <span className="text-lg font-semibold tracking-tight">RecallX</span>
+          <span className="text-lg font-semibold tracking-tight">AXIARA</span>
         </div>
 
         <div className="surface-card rounded-xl p-7">
@@ -115,7 +115,7 @@ export function LoginPage() {
       subtitle="Sign in to your private learning workspace."
       footer={
         <>
-          New to RecallX?{" "}
+          New to AXIARA?{" "}
           <Link
             to="/register"
             className="font-medium underline underline-offset-4"

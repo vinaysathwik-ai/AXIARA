@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import type { ThemePreference } from "@recallx/shared";
+import type { ThemePreference } from "@axiara/shared";
 
 type ResolvedTheme = "light" | "dark";
 
@@ -10,7 +10,7 @@ interface ThemeContextValue {
   toggleTheme: () => void;
 }
 
-const STORAGE_KEY = "recallx-theme";
+const STORAGE_KEY = "axiara-theme";
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 function getSystemTheme(): ResolvedTheme {

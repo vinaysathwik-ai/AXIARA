@@ -2,7 +2,7 @@ import type {
   CalendarDayDTO,
   CalendarMonthDTO,
   DashboardSummaryDTO,
-} from "@recallx/shared";
+} from "@axiara/shared";
 import { prisma } from "../../lib/prisma.js";
 import { buildGreeting, pickRandomQuote } from "./quotes.js";
 

@@ -14,7 +14,7 @@ import {
   type DocLanguage,
   type DocumentDetailDTO,
   type ProcessingStatusDTO,
-} from "@recallx/shared";
+} from "@axiara/shared";
 import { apiFetch, ApiClientError } from "../../lib/api";
 
 const STAGES = [

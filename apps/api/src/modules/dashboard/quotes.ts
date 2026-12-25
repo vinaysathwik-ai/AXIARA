@@ -1,4 +1,4 @@
-import type { QuoteDTO } from "@recallx/shared";
+import type { QuoteDTO } from "@axiara/shared";
 
 const LEARNING_QUOTES: QuoteDTO[] = [
   {
@@ -35,11 +35,11 @@ const LEARNING_QUOTES: QuoteDTO[] = [
   },
   {
     text: "Small, consistent understanding compounds faster than frantic memorization.",
-    author: "RecallX",
+    author: "AXIARA",
   },
   {
     text: "Writing a concept in your own words is the clearest proof that you own it.",
-    author: "RecallX",
+    author: "AXIARA",
   },
 ];
 

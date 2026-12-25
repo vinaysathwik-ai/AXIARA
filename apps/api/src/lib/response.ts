@@ -1,5 +1,5 @@
 import type { Response } from "express";
-import type { ApiSuccess } from "@recallx/shared";
+import type { ApiSuccess } from "@axiara/shared";
 
 export function sendSuccess<T>(
   res: Response,

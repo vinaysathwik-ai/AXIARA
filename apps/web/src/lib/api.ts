@@ -1,4 +1,4 @@
-import type { ApiErrorBody, ApiSuccess } from "@recallx/shared";
+import type { ApiErrorBody, ApiSuccess } from "@axiara/shared";
 
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "/api";
 

@@ -4,7 +4,7 @@ import type {
   RenameDocumentInput,
   StartProcessingInput,
   UpdateOutlineInput,
-} from "@recallx/shared";
+} from "@axiara/shared";
 import { BadRequestError } from "../../lib/errors.js";
 import { sendSuccess } from "../../lib/response.js";
 import type { AuthenticatedRequest } from "../../middleware/auth.js";

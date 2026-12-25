@@ -1,8 +1,8 @@
-# RecallX
+# AXIARA
 
 **Personal Knowledge and Intelligent Learning Workspace**
 
-RecallX transforms educational PDFs into structured, source-grounded learning materials where AI explanations and learner-authored notes live side by side across the full learning lifecycle:
+AXIARA transforms educational PDFs into structured, source-grounded learning materials where AI explanations and learner-authored notes live side by side across the full learning lifecycle:
 
 **Upload → Understand → Organize → Learn → Record → Track → Revise → Retain**
 
@@ -20,7 +20,7 @@ See [docs/DEVELOPMENT_PROGRESS.md](docs/DEVELOPMENT_PROGRESS.md) for the live tr
 
 ## Architecture Overview
 
-RecallX is structured as an npm-workspaces modular monolith:
+AXIARA is structured as an npm-workspaces modular monolith:
 
 - `apps/web` — React 19, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query
 - `apps/api` — Node.js, Express 5, TypeScript, Prisma ORM, PostgreSQL, Redis/BullMQ
@@ -46,7 +46,7 @@ RecallX is structured as an npm-workspaces modular monolith:
 3. Install dependencies and build shared package:
    ```powershell
    npm install
-   npm run build --workspace=@recallx/shared
+   npm run build --workspace=@axiara/shared
    ```
 4. Generate Prisma client, apply migrations, and optionally seed a demo account:
    ```powershell
@@ -54,7 +54,7 @@ RecallX is structured as an npm-workspaces modular monolith:
    npm run db:migrate
    npm run db:seed
    ```
-   Optional demo account created by `seed.ts`: `demo@recallx.local` / `RecallX2026!`
+   Optional demo account created by `seed.ts`: `demo@axiara.local` / `AXIARA2026!`
 5. Start both API (`http://localhost:4000`) and Web (`http://localhost:5173`):
    ```powershell
    npm run dev
