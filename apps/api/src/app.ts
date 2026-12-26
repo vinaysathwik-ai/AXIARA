@@ -9,6 +9,9 @@ import { prisma } from "./lib/prisma.js";
 import { sendSuccess } from "./lib/response.js";
 import { requestIdMiddleware } from "./middleware/requestId.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
+import { aiRateLimiter, generalApiLimiter } from "./middleware/rateLimit.js";
+import { isSarvamConfigured } from "./modules/ai/sarvam.client.js";
+import { createRedisConnection } from "./modules/jobs/queues.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { usersRouter } from "./modules/users/users.routes.js";
 import {
@@ -93,6 +96,51 @@ export function createApp(): express.Express {
     );
   });
 
+  // Readiness endpoint (checks DB, Redis, and boolean AI config without exposing secrets)
+  app.get("/api/ready", async (_req, res) => {
+    let dbStatus: "ok" | "error" = "ok";
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+    } catch {
+      dbStatus = "error";
+    }
+
+    let redisStatus: "ok" | "error" = "ok";
+    const redis = createRedisConnection();
+    try {
+      const ping = await Promise.race([
+        redis.ping(),
+        new Promise<string>((_, reject) =>
+          setTimeout(() => reject(new Error("timeout")), 1500),
+        ),
+      ]);
+      if (ping !== "PONG") redisStatus = "error";
+    } catch {
+      redisStatus = "error";
+    } finally {
+      redis.disconnect();
+    }
+
+    const healthy = dbStatus === "ok" && redisStatus === "ok";
+    sendSuccess(
+      res,
+      {
+        status: healthy ? "ready" : "degraded",
+        service: "axiara-api",
+        checks: {
+          database: dbStatus,
+          redis: redisStatus,
+          sarvamConfigured: isSarvamConfigured(),
+        },
+        timestamp: new Date().toISOString(),
+      },
+      healthy ? 200 : 503,
+    );
+  });
+
+  // Apply general rate limiting across API routes
+  app.use("/api", generalApiLimiter);
+
   // Domain module routes
   app.use("/api/auth", authRouter);
   app.use("/api/users", usersRouter);
@@ -102,7 +150,7 @@ export function createApp(): express.Express {
   app.use("/api/topics", topicsRouter);
   app.use("/api/notes", notesRouter);
   app.use("/api/diagrams", diagramsRouter);
-  app.use("/api/ai", aiRouter);
+  app.use("/api/ai", aiRateLimiter, aiRouter);
   app.use("/api/library", libraryRouter);
   app.use("/api/revisions", revisionsRouter);
   app.use("/api/revision-schedules", revisionSchedulesRouter);

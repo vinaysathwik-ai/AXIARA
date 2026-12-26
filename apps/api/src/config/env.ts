@@ -21,6 +21,7 @@ const envSchema = z.object({
   REDIS_URL: z.string().default("redis://localhost:6379"),
 
   SESSION_COOKIE_NAME: z.string().default("axiara_session"),
+  SESSION_COOKIE_SAMESITE: z.enum(["lax", "strict", "none"]).default("lax"),
   SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(7),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
 

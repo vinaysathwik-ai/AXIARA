@@ -5,23 +5,24 @@ import { sendSuccess } from "../../lib/response.js";
 import type { AuthenticatedRequest } from "../../middleware/auth.js";
 import { loginUser, registerUser, revokeSession } from "./auth.service.js";
 
+function cookieOptions() {
+  return {
+    httpOnly: true,
+    secure: isProduction || env.SESSION_COOKIE_SAMESITE === "none",
+    sameSite: env.SESSION_COOKIE_SAMESITE,
+    path: "/",
+  } as const;
+}
+
 function setSessionCookie(res: Response, token: string, expiresAt: Date): void {
   res.cookie(env.SESSION_COOKIE_NAME, token, {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: "lax",
-    path: "/",
+    ...cookieOptions(),
     expires: expiresAt,
   });
 }
 
 function clearSessionCookie(res: Response): void {
-  res.clearCookie(env.SESSION_COOKIE_NAME, {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: "lax",
-    path: "/",
-  });
+  res.clearCookie(env.SESSION_COOKIE_NAME, cookieOptions());
 }
 
 export async function registerController(

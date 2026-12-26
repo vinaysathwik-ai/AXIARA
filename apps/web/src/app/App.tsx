@@ -4,6 +4,7 @@ import { ThemeProvider } from "./ThemeContext";
 import { AuthProvider } from "./AuthContext";
 import { ProtectedRoute } from "../components/ProtectedRoute";
 import { AppLayout } from "../components/AppLayout";
+import { ErrorBoundary } from "../components/ErrorBoundary";
 import { LoginPage, RegisterPage } from "../features/auth/AuthPages";
 import { DashboardPage } from "../features/dashboard/DashboardPage";
 import { SettingsPage } from "../features/settings/SettingsPage";
@@ -29,34 +30,36 @@ const queryClient = new QueryClient({
 
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <AuthProvider>
-          <BrowserRouter>
-            <Routes>
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <AuthProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
 
-              <Route element={<ProtectedRoute />}>
-                <Route element={<AppLayout />}>
-                  <Route index element={<DashboardPage />} />
-                  <Route path="/library" element={<LibraryPage />} />
-                  <Route path="/documents/:documentId" element={<DocumentDetailPage />} />
-                  <Route path="/documents/:documentId/outline" element={<OutlineEditorPage />} />
-                  <Route path="/documents/:documentId/learn" element={<DocumentLearnEntryPage />} />
-                  <Route path="/documents/:documentId/learn/:topicId" element={<LearningWorkspacePage />} />
-                  <Route path="/revisions" element={<RevisionsPage />} />
-                  <Route path="/revisions/:revisionId" element={<RevisionDetailPage />} />
-                  <Route path="/calendar" element={<CalendarPage />} />
-                  <Route path="/settings" element={<SettingsPage />} />
+                <Route element={<ProtectedRoute />}>
+                  <Route element={<AppLayout />}>
+                    <Route index element={<DashboardPage />} />
+                    <Route path="/library" element={<LibraryPage />} />
+                    <Route path="/documents/:documentId" element={<DocumentDetailPage />} />
+                    <Route path="/documents/:documentId/outline" element={<OutlineEditorPage />} />
+                    <Route path="/documents/:documentId/learn" element={<DocumentLearnEntryPage />} />
+                    <Route path="/documents/:documentId/learn/:topicId" element={<LearningWorkspacePage />} />
+                    <Route path="/revisions" element={<RevisionsPage />} />
+                    <Route path="/revisions/:revisionId" element={<RevisionDetailPage />} />
+                    <Route path="/calendar" element={<CalendarPage />} />
+                    <Route path="/settings" element={<SettingsPage />} />
+                  </Route>
                 </Route>
-              </Route>
 
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </BrowserRouter>
-        </AuthProvider>
-      </ThemeProvider>
-    </QueryClientProvider>
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </BrowserRouter>
+          </AuthProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }

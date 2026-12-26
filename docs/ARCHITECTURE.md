@@ -25,5 +25,6 @@ Express 5 REST API (apps/api)
    - Document AI: `POST https://api.sarvam.ai/doc-ai/v1/job/parse` (async job lifecycle; legacy `/doc-digitization/job/v1` is avoided).
    - LLM: `POST https://api.sarvam.ai/v2/chat/completions` with `model: "sarvam-105b"` and strict Zod output validation.
    - Optional voice: Bulbul (`bulbul:v4-flash` / `bulbul:v3`) and Saaras (`saaras:v4`).
-6. **PDF Export Strategy (Phase 4):** Planned HTML print template rendered via headless Chromium (Playwright/Puppeteer) in the worker container for crisp math notation and diagrams.
+6. **PDF Export Strategy (Phase 4 — Implemented):** Static XSS-safe HTML print template rendered via headless Chromium (Playwright) with disabled JS and aborted outbound network requests, stored privately in S3 and served via 5-minute signed URLs. Production image (`infra/Dockerfile.api`) uses `node:22-bookworm-slim` with Playwright Chromium & dependencies preinstalled.
 7. **Local S3 Storage Note:** `infra/docker-compose.yml` uses `chrislusf/seaweedfs:latest` (exposing its S3-compatible gateway on host port `9000`) because public MinIO container images on Docker Hub and Quay now require registry authentication.
+8. **Security & Hardening (Phase 5):** Helmet headers, strict CORS allowlist, general API rate limiter (`400 req / 15m`), dedicated AI route rate limiter (`60 req / 15m`), auth rate limiter (`25 req / 15m`), configurable `SESSION_COOKIE_SAMESITE`, graceful BullMQ queue shutdown, and React `ErrorBoundary`.

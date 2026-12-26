@@ -20,8 +20,9 @@ Error:
 }
 ```
 
-## Health
+## Health & Readiness
 - `GET /api/health` — Public. Returns API and PostgreSQL connectivity status.
+- `GET /api/ready` — Public. Returns database, Redis, and boolean `sarvamConfigured` readiness checks (no secrets exposed).
 
 ## Authentication (`/api/auth`)
 - `POST /api/auth/register` — Public (rate-limited). Body: `{ name, email, password }`. Creates user with `argon2id` hash and sets `HttpOnly` session cookie. Returns `201`.

@@ -11,6 +11,7 @@ Copy `.env.example` to `.env` for local development. Never commit `.env` or real
 | `DATABASE_URL` | **Yes** | Local Docker PG URL (`localhost:5433`) | PostgreSQL connection string |
 | `REDIS_URL` | No | `redis://localhost:6379` | Redis connection for BullMQ (Phase 2+) |
 | `SESSION_COOKIE_NAME` | No | `axiara_session` | Name of the `HttpOnly` session cookie |
+| `SESSION_COOKIE_SAMESITE` | No | `lax` | Cookie `SameSite` policy (`lax`, `strict`, or `none` for cross-domain HTTPS prod) |
 | `SESSION_TTL_DAYS` | No | `7` | Session expiration window in days |
 | `TRUST_PROXY` | No | `0` | Proxy hop count in production deployments |
 | `S3_ENDPOINT` | Phase 2 | `http://localhost:9000` | S3-compatible endpoint (SeaweedFS / R2 / S3) |

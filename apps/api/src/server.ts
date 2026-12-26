@@ -2,6 +2,7 @@ import { createApp } from "./app.js";
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import { prisma } from "./lib/prisma.js";
+import { closeQueues } from "./modules/jobs/queues.js";
 
 const app = createApp();
 
@@ -15,6 +16,9 @@ const server = app.listen(env.PORT, () => {
 async function shutdown(signal: string): Promise<void> {
   logger.info({ signal }, "Shutting down AXIARA API server");
   server.close(async () => {
+    await closeQueues().catch((err) => {
+      logger.error({ err }, "Error closing BullMQ queues");
+    });
     await prisma.$disconnect().catch((err) => {
       logger.error({ err }, "Error disconnecting Prisma");
     });

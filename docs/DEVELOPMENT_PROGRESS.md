@@ -82,5 +82,25 @@
 - `npm run test` — **17/17 passed** (`app.test.ts`: 4/4, `phase2.test.ts`: 5/5, `phase3.test.ts`: 4/4, `phase4.test.ts`: 4/4) against live PostgreSQL, SeaweedFS S3, and headless Chromium (Playwright).
 - `npm run build` — Passed across `@axiara/shared`, `@axiara/api`, and `@axiara/web` (`vite build` succeeded in 15.05s).
 
-## Upcoming Phases
-- **Phase 5:** End-to-End Integration, Security Testing & Cloud Deployment
+## Phase 5: Integration, Security, Testing & Deployment
+- [x] Added general API rate limiter (`400 / 15m`) and dedicated AI route limiter (`60 / 15m`) in `apps/api/src/middleware/rateLimit.ts`
+- [x] Added `GET /api/ready` readiness check verifying PostgreSQL, Redis ping, and boolean `sarvamConfigured` (never leaks API keys)
+- [x] Added configurable `SESSION_COOKIE_SAMESITE` (`lax` | `strict` | `none`) for cross-domain HTTPS deployments
+- [x] Wired graceful BullMQ queue shutdown (`closeQueues()`) in `apps/api/src/server.ts`
+- [x] Upgraded `infra/Dockerfile.api` to `node:22-bookworm-slim` with Playwright Chromium + system deps so Phase 4 PDF export runs identically in production (serves both API & Worker)
+- [x] Added `infra/Dockerfile.web`, `infra/nginx.conf`, `.dockerignore`, `render.yaml` (Render Blueprint), and `apps/web/vercel.json`
+- [x] Added React `ErrorBoundary` (`apps/web/src/components/ErrorBoundary.tsx`) and Vite `manualChunks` splitting (`react-vendor`, `query-vendor`, `icons`)
+- [x] Added comprehensive `apps/api/src/phase5.test.ts` (security headers, CORS allowlist, malformed JSON handling, 22-route `401` auth sweep, SHA-256 session token hash check, rate-limit headers, readiness check, and complete E2E journey across logout/re-login)
+- [x] Finalized docs: `README.md`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/ENVIRONMENT.md`, `docs/DEPLOYMENT.md`, `docs/DEMO_GUIDE.md`
+- [ ] Manual external step: add `SARVAM_API_KEY` to `.env` / cloud secrets for live Sarvam API calls
+- [ ] Manual external step: push repository to GitHub and deploy via `render.yaml` + Vercel (`apps/web/vercel.json`)
+
+### Final Verification Log — All 5 Phases (2026-12-26)
+- `npm run typecheck` — Passed across `@axiara/shared`, `@axiara/api`, and `@axiara/web`.
+- `npm run test` — **5/5 suites, 25/25 tests passed** in 5.88s against live PostgreSQL, Redis, SeaweedFS S3, and headless Chromium (Playwright):
+  - `src/app.test.ts` — 4/4
+  - `src/phase2.test.ts` — 5/5
+  - `src/phase3.test.ts` — 4/4
+  - `src/phase4.test.ts` — 4/4
+  - `src/phase5.test.ts` — 8/8
+- `npm run build` — Passed across `@axiara/shared`, `@axiara/api`, and `@axiara/web` (`vite build` succeeded in 12.84s).
