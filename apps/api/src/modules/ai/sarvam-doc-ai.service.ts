@@ -116,7 +116,15 @@ export function parseResultsJsonToPages(
   }
 
   const root = payload as Record<string, unknown>;
+  const docsCandidate = Array.isArray(root.documents)
+    ? (root.documents as Array<Record<string, unknown>>)
+    : null;
+  const pagesFromDocs = docsCandidate
+    ? docsCandidate.flatMap((doc) => (Array.isArray(doc.pages) ? doc.pages : []))
+    : null;
+
   const pagesCandidate =
+    (pagesFromDocs && pagesFromDocs.length > 0 ? pagesFromDocs : null) ??
     (Array.isArray(root.pages) ? root.pages : null) ??
     (Array.isArray((root.data as Record<string, unknown> | undefined)?.pages)
       ? ((root.data as Record<string, unknown>).pages as unknown[])
@@ -130,37 +138,60 @@ export function parseResultsJsonToPages(
       .map((item, idx) => {
         const rec = item as Record<string, unknown>;
         const pageNumber =
-          typeof rec.page_number === "number"
-            ? rec.page_number
-            : typeof rec.page === "number"
-              ? rec.page
-              : idx + 1;
+          typeof rec.page_num === "number"
+            ? rec.page_num
+            : typeof rec.page_number === "number"
+              ? rec.page_number
+              : typeof rec.page === "number"
+                ? rec.page
+                : idx + 1;
 
         let text = "";
+        let blockHasTable = false;
+        let blockHasDiagram = false;
+
         if (typeof rec.markdown === "string") text = rec.markdown;
         else if (typeof rec.content === "string") text = rec.content;
         else if (typeof rec.text === "string") text = rec.text;
         else if (typeof rec.html === "string") text = rec.html;
         else if (Array.isArray(rec.blocks)) {
-          text = rec.blocks
-            .map((b) => {
-              const blk = b as Record<string, unknown>;
-              return typeof blk.text === "string"
-                ? blk.text
-                : typeof blk.content === "string"
-                  ? blk.content
+          const orderedBlocks = [...(rec.blocks as Array<Record<string, unknown>>)].sort(
+            (a, b) =>
+              (typeof a.reading_order === "number" ? a.reading_order : 0) -
+              (typeof b.reading_order === "number" ? b.reading_order : 0),
+          );
+          text = orderedBlocks
+            .map((blk) => {
+              const tag =
+                typeof blk.layout_tag === "string"
+                  ? blk.layout_tag.toLowerCase()
                   : "";
+              if (tag.includes("table")) blockHasTable = true;
+              if (tag.includes("figure") || tag.includes("image") || tag.includes("chart") || tag.includes("diagram")) {
+                blockHasDiagram = true;
+              }
+              const raw =
+                typeof blk.text === "string"
+                  ? blk.text
+                  : typeof blk.content === "string"
+                    ? blk.content
+                    : "";
+              if (!raw.trim()) return "";
+              if (tag.includes("title") || tag.includes("section_header") || tag.includes("heading")) {
+                return `## ${raw.trim()}`;
+              }
+              return raw.trim();
             })
             .filter(Boolean)
             .join("\n\n");
         }
 
-        const { hasTables, hasDiagrams } = detectPageFeatures(text);
+        const detected = detectPageFeatures(text);
         return {
           pageNumber,
           contentMarkdown: text.trim(),
-          hasTables,
-          hasDiagrams,
+          hasTables: blockHasTable || detected.hasTables,
+          hasDiagrams: blockHasDiagram || detected.hasDiagrams,
           extractionQuality: estimateExtractionQuality(text),
         };
       })

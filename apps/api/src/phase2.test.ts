@@ -10,6 +10,7 @@ import {
 } from "./modules/ai/outline-extractor.service.js";
 import {
   parseDocAiZipToPages,
+  parseResultsJsonToPages,
   splitMarkdownIntoPages,
 } from "./modules/ai/sarvam-doc-ai.service.js";
 import { extractJsonFromText } from "./modules/ai/sarvam-llm.service.js";
@@ -119,6 +120,35 @@ describe("Phase 2 Unit Tests: PDF Validator, AI Parsing & Citations", () => {
     expect(parsedZip).toHaveLength(2);
     expect(parsedZip[0]?.contentMarkdown).toContain("Hello world");
     expect(parsedZip[1]?.hasDiagrams).toBe(true);
+
+    // Real live Sarvam Document AI /results shape (documents[0].pages[].blocks[])
+    const liveShape = parseResultsJsonToPages({
+      job_id: "01a2b0c0-test",
+      type: "digitise",
+      status: "completed",
+      documents: [
+        {
+          filename: "axiara_ping.pdf",
+          page_count: 1,
+          status: "completed",
+          pages: [
+            {
+              page_num: 1,
+              status: "completed",
+              blocks: [
+                { text: "Body paragraph.", layout_tag: "paragraph", reading_order: 2 },
+                { text: "Chapter 1", layout_tag: "section_header", reading_order: 1 },
+                { text: "Figure 1", layout_tag: "figure", reading_order: 3 },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+    expect(liveShape).toHaveLength(1);
+    expect(liveShape[0]?.pageNumber).toBe(1);
+    expect(liveShape[0]?.contentMarkdown).toBe("## Chapter 1\n\nBody paragraph.\n\nFigure 1");
+    expect(liveShape[0]?.hasDiagrams).toBe(true);
   });
 });
 
