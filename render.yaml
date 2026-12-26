@@ -43,7 +43,7 @@ services:
       - key: S3_ENDPOINT
         sync: false
       - key: S3_REGION
-        value: auto
+        sync: false
       - key: S3_BUCKET
         sync: false
       - key: S3_ACCESS_KEY_ID
@@ -51,7 +51,7 @@ services:
       - key: S3_SECRET_ACCESS_KEY
         sync: false
       - key: S3_FORCE_PATH_STYLE
-        value: "false"
+        value: "true"
       - key: SARVAM_API_KEY
         sync: false
       - key: SARVAM_API_BASE_URL
@@ -80,7 +80,7 @@ services:
       - key: S3_ENDPOINT
         sync: false
       - key: S3_REGION
-        value: auto
+        sync: false
       - key: S3_BUCKET
         sync: false
       - key: S3_ACCESS_KEY_ID
@@ -88,7 +88,7 @@ services:
       - key: S3_SECRET_ACCESS_KEY
         sync: false
       - key: S3_FORCE_PATH_STYLE
-        value: "false"
+        value: "true"
       - key: SARVAM_API_KEY
         sync: false
       - key: SARVAM_API_BASE_URL

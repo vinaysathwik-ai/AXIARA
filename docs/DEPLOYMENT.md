@@ -10,10 +10,22 @@ AXIARA deploys cleanly as a modular monolith with **4 runtime pieces**:
 
 ## Option A: Render Blueprint + Vercel (Recommended for Fast Public Launch)
 
-### 1. Object Storage (Cloudflare R2 / AWS S3)
-1. Create a **private** bucket named `axiara-documents` (block all public access).
-2. Create an API token / access key with read/write/delete permissions scoped to that bucket.
-3. Note `S3_ENDPOINT`, `S3_REGION` (`auto` for R2), `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`.
+### 1. Object Storage (Supabase Storage S3 — Card-Free, or Cloudflare R2)
+**Option 1A: Supabase Storage (S3)**
+1. Create a project at [supabase.com](https://supabase.com) (choose region close to India, e.g., **Mumbai `ap-south-1`**).
+2. Go to **Storage → New bucket**: name it `axiara-documents`, leave **Public bucket OFF**.
+3. Go to **Storage → S3 Access Keys → New access key** and copy **Access Key ID**, **Secret Access Key**, **Endpoint**, and **Region**.
+4. Use these env vars in Render (`S3_FORCE_PATH_STYLE=true` is already set in `render.yaml`):
+   - `S3_ENDPOINT=https://<PROJECT_REF>.supabase.co/storage/v1/s3`
+   - `S3_REGION=<your-region>` (e.g., `ap-south-1`)
+   - `S3_BUCKET=axiara-documents`
+   - `S3_ACCESS_KEY_ID=<key>`
+   - `S3_SECRET_ACCESS_KEY=<secret>`
+   - `S3_FORCE_PATH_STYLE=true`
+
+**Option 1B: Cloudflare R2**
+1. Create a **private** bucket named `axiara-documents` and an R2 API token with Object Read & Write.
+2. Set `S3_REGION=auto` and `S3_FORCE_PATH_STYLE=false`.
 
 ### 2. Backend, Worker, PostgreSQL & Redis (Render)
 1. Push this repository to GitHub.
